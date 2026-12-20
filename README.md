@@ -1,6 +1,16 @@
 # Kalender-Karte fürs Wall Panel
 
-Eine Seite für Home Assistant, auf der die ganze Familie ihre Woche sieht: gemeinsame Termine, Schule, KiTa und jede Person, gebaut für ein Wall Panel (1280 × 1024, quer). Eine einzige Karte füllt die ganze Ansicht und hat zwei Ansichten, umschaltbar oben rechts.
+Eine Seite für Home Assistant, auf der die ganze Familie ihren Tag und ihre Woche sieht: gemeinsame Termine, Schule, KiTa, jede Person, Aufgaben und die Einkaufsliste. Gebaut für ein Wall Panel (1280 × 1024, quer). Eine einzige Karte füllt die ganze Ansicht; oben rechts schaltet man zwischen **Jetzt**, **Tag**, **Woche**, **Monat** und **Aufgaben** um.
+
+**Jetzt:** der Blick am Morgen. Je Person, was als Nächstes ansteht, wann man losfahren muss und was heute mit muss. Darunter, wer die Kinder diese Woche bringt und abholt, rechts Konflikte, Hinweise für heute und heute Abend, was bald kommt und die Einkaufsliste.
+
+![Vorschau Jetzt, hell](docs/vorschau-jetzt.png)
+
+![Vorschau Jetzt, dunkel](docs/vorschau-jetzt-dunkel.png)
+
+**Tag:** ein Tag als Zeitraster, die Personen nebeneinander. Die Schule erscheint in der Spalte des Schulkinds, KiTa-Termine beim KiTa-Kind, Familientermine laufen quer über alle. Ein Tipp auf eine freie Stelle legt dort einen Termin an.
+
+![Vorschau Tag](docs/vorschau-tag.png)
 
 **Woche:** heute ganz links und hervorgehoben, dann die nächsten Tage. Zeilen: Familie, die Bereiche (z. B. Schule, KiTa) und darunter jede Person.
 
@@ -8,11 +18,19 @@ Eine Seite für Home Assistant, auf der die ganze Familie ihre Woche sieht: geme
 
 ![Vorschau Woche, dunkel](docs/vorschau-dunkel.png)
 
-**Personen:** ein Tag als Zeitraster, die Personen nebeneinander. Die Schule erscheint in der Spalte des Schulkinds, KiTa-Termine beim KiTa-Kind, Familientermine laufen quer über alle.
+**Monat:** der ganze Monat mit Bändern für Ferien, Besuch oder Schließtage, Feiertagen und Wetter.
 
-![Vorschau Personen, hell](docs/vorschau-personen.png)
+![Vorschau Monat](docs/vorschau-monat.png)
 
-![Vorschau Personen, dunkel](docs/vorschau-personen-dunkel.png)
+**Aufgaben:** die Aufgabenlisten der Personen und der Familie nebeneinander, sortiert nach überfällig, heute, demnächst und ohne Datum. Abhaken mit einem Tipp, Rückgängig ist möglich.
+
+![Vorschau Aufgaben](docs/vorschau-aufgaben.png)
+
+**Termin-Fenster:** ein Tipp auf einen Termin zeigt alles dazu. Wo der Kalender es erlaubt, lässt sich der Termin dort bearbeiten, verschieben (auch zu einer anderen Person) oder löschen.
+
+![Vorschau Termin](docs/vorschau-termin.png)
+
+![Vorschau Termin bearbeiten](docs/vorschau-termin-bearbeiten.png)
 
 *Vorschau mit ausgedachten Beispieldaten: alle Namen, Termine und Orte sind erfunden.*
 
@@ -20,12 +38,19 @@ Die Karte hat dasselbe Aussehen wie die anderen Wall-Panel-Karten (`ha-cam-card`
 
 ## Was die Karte zeigt
 
-- **Kopfzeile:** Zeitraum, Anzahl Termine, was in der Woche beginnt (z. B. „Weihnachtsferien ab Mi“, „Kita geschlossen ab Do“) und die nächste Tonne. Rechts die heutigen Termine, die noch kommen, bzw. in der Personen-Ansicht die Tagesauswahl.
-- **Tageskopf:** Wochentag, Datum, Wetter (Symbol und Höchstwert), Feiertag oder Tonne, Kalenderwoche. Antippen öffnet den Tag in der Personen-Ansicht.
+- **Kopfzeile:** Datum oder Zeitraum, was bald beginnt (z. B. „Weihnachtsferien ab Mi“, „Kita geschlossen ab Do“) und die nächste Tonne. Pfeile blättern, „Heute“ springt zurück.
+- **Tageskopf:** Wochentag, Datum, Wetter (Symbol und Höchstwert), Feiertag oder Tonne, Kalenderwoche. Antippen öffnet den Tag in der Tag-Ansicht.
 - **Kürzel im Familienkalender:** „C: Englisch“ oder „A, B: Hausputz“ landet bei den Personen mit diesem Kürzel, ohne Kürzel bei der Familie. Steht derselbe Termin auch im eigenen Kalender der Person, erscheint er nur einmal.
 - **Mehrtägiges als Band:** ganztägige Termine über mehrere Tage laufen als Balken über die Tage. Ferien, Feiertage und Urlaub sind grün, „geschlossen“ / „fällt aus“ gelb als Hinweis, alles andere grau.
 - **Tagesablauf ausblenden:** mit `hide` fallen wiederkehrende Einträge wie Freispiel oder Mittagessen weg.
 - **Schulstunden zusammenfassen:** mit `merge: true` werden die Stunden eines Tages zu einem Block „8:00–14:00“, in der Personen-Ansicht mit den Fächern darunter.
+- **Losfahren:** `travel_times` verbindet ein Stichwort im Titel oder Ort mit einer Fahrzeit, als Sensor (z. B. Waze) oder feste Minuten. Die Karte zeigt beim nächsten Termin „Losfahren 8:05“, mit `travel_buffer` Minuten Puffer.
+- **Heute mitnehmen:** `bring_items` („Sport => Sportbeutel“) und Zeilen „Mitnehmen: …“ in der Terminnotiz. Bei Regen in der Vorhersage kommen die `rain_items` dazu.
+- **Bringen & Abholen:** für jeden Bereich mit `person` (Schule, KiTa) je Werktag Bringen (erster Termin) und Abholen (letzter Termin). Ein Termin „Mia bringen“ oder „Leo abholen“ im Kalender einer Person plant die Fahrt, sonst steht dort „? fehlt“. Ferien und Schließtage stehen in der Zeile. `runs: false` am Bereich blendet ihn aus.
+- **Konflikte:** zwei Termine einer Person zur selben Zeit, Termine während jemand verreist ist, und Abholungen ohne Fahrer.
+- **Heute und heute Abend:** ganztägige Termine von heute, ab `evening_from` die Tonne und Schließtage von morgen.
+- **Bald:** Ferien, Geburtstage, Feiertage, Ausflüge, Besuch und eigene Wörter aus `countdowns`, mit „in 3 Tagen“.
+- **Aufgaben und Einkaufsliste:** jede `todo.*`-Liste (lokal, Google Tasks, Bring! …). Neue Aufgaben mit „Heute“ oder „Morgen“ als Fälligkeit.
 - **Zurück zum Start:** nach `reset_after` Sekunden ohne Berührung springt die Karte zurück zur Startansicht und zu heute.
 
 Farben: keine eigenen Personenfarben. Grün, Gelb und Grau stehen wie bei den anderen Karten für gut/frei, Hinweis und neutral; Blau nur beim Regensymbol.
@@ -49,20 +74,31 @@ Die Karte braucht eine Ansicht vom Typ **Panel (eine Karte)**. Ein vollständige
 | Einstellung | Bedeutung |
 |---|---|
 | `family.calendars` | gemeinsame Kalender; Termine mit Kürzel gehen an die Personen |
-| `groups[]` | Bereiche als eigene Zeile: `name`, `icon`, `calendars`, `person` (Spalte in der Personen-Ansicht), `hide`, `merge` |
-| `people[]` | Personen: `name`, `code` (Kürzel), `calendars`, `entity` (person.*), `hide` |
-| `weather` | Wetter-Entität für den Tageskopf |
+| `family.tasks` | `todo.*`-Liste der Familie |
+| `groups[]` | Bereiche als eigene Zeile: `name`, `icon`, `calendars`, `person` (Spalte in der Tag-Ansicht, Zeile bei Bringen & Abholen), `hide`, `merge`, `runs` |
+| `people[]` | Personen: `name`, `code` (Kürzel), `calendars`, `entity` (person.*), `tasks` (todo.*), `driver` (fährt Kinder), `hide` |
+| `weather` | Wetter-Entität für Tageskopf und Regenhinweis |
 | `waste_calendars`, `holiday_calendars` | Tonne bzw. Feiertag im Tageskopf |
-| `view` | Startansicht `week` oder `people` |
-| `days` | Anzahl Tage (3–10, Standard 7) |
-| `day_start`, `day_end` | Zeitraster der Personen-Ansicht (Standard 7–21 Uhr) |
+| `shopping_list` | `todo.*`-Liste für die Einkaufsliste (z. B. Bring!) |
+| `travel_times` | Liste „Stichwort => sensor.fahrzeit“ oder „Stichwort => 15“ |
+| `travel_buffer` | Minuten Puffer beim Losfahren (Standard 5) |
+| `bring_items` | Liste „Stichwort => Sache“ für „Heute mitnehmen“ |
+| `rain_items` | Sachen, die bei Regen mit müssen |
+| `countdowns` | weitere Wörter für „Bald“ |
+| `evening_from` | ab wann die Hinweise für heute Abend kommen (Standard 16:00) |
+| `view` | Startansicht `now`, `day`, `week`, `month` oder `tasks` (Standard `now`) |
+| `views` | welche Ansichten oben stehen (Standard alle passenden) |
+| `days` | Anzahl Tage in der Woche (3–10, Standard 7) |
+| `day_start`, `day_end` | Zeitraster der Tag-Ansicht (Standard 7–21 Uhr) |
 | `reset_after` | Sekunden bis zur Rückkehr zur Startansicht (Standard 120, 0 = nie) |
 | `theme` | `light`, `dark` oder `auto` |
+
+Bearbeiten und Anlegen gehen nur in Kalendern, die das in Home Assistant können (z. B. lokale Kalender, CalDAV, Google). Hat eine Person keinen eigenen beschreibbaren Kalender, landet ihr neuer Termin mit ihrem Kürzel im Familienkalender.
 
 ## Entwicklung
 
 ```
 npm test               # Logik prüfen
 npm run build          # dist/ha-cal-card.js aus src/ erzeugen
-node test/preview.mjs  # Vorschaubilder mit Beispieldaten (Playwright)
+TZ=Europe/Berlin node test/preview.mjs  # Vorschaubilder mit Beispieldaten (Playwright)
 ```

@@ -1,4 +1,4 @@
-// Vorschau-Bilder mit ausgedachten Beispieldaten: npm run build && node test/preview.mjs  → docs/vorschau*.png
+// Vorschau-Bilder mit ausgedachten Beispieldaten: npm run build && TZ=Europe/Berlin node test/preview.mjs  → docs/vorschau*.png
 // Alle Namen, Termine und Orte sind erfunden.
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -6,6 +6,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const card = readFileSync('dist/ha-cal-card.js', 'utf8');
 const NOW = '2026-12-21T10:47:00+01:00'; // Montag
+const MORNING = '2026-12-21T07:05:00+01:00';
 
 // Termine je Kalender, Tage relativ zum Montag (0 = Mo 21.12.)
 const D = (day, hm) => {
@@ -19,7 +20,7 @@ const ev = (summary, day, from, to, day2) => ({ summary, start: D(day, from), en
 const cals = {
   'calendar.familie': [
     ev('Oma und Opa zu Besuch', -1, null, null, 6),
-    ev('Zahnarzt', 0, '16:30', '17:00'),
+    { ...ev('Zahnarzt', 0, '16:30', '17:00'), location: 'Praxis am Markt', description: 'Mitnehmen: Versichertenkarte' },
     ev('A: Paket abholen', 0, '9:00', '10:00'),
     ev('M: Hausaufgaben-Check', 0, '18:45', '19:00'),
     ev('M: Hausaufgaben-Check', 1, '17:15', '17:30'),
@@ -32,8 +33,8 @@ const cals = {
     ev('M: Englisch', 4, '16:00', '17:00'),
     ev('Kino', 5, '20:00', '22:00'),
   ],
-  'calendar.anna': [ev('Team-Frühstück', 0, '8:30', '9:30'), ev('Friseur', 2, '10:00', '11:00')],
-  'calendar.ben': [ev('Fußball', 1, '19:00', '20:30'), ev('Werkstatt', 3, '8:00', '9:00')],
+  'calendar.anna': [{ ...ev('Team-Frühstück', 0, '8:30', '9:30'), location: 'Büro' }, ev('Friseur', 2, '10:00', '11:00'), ev('Mia bringen', 0, '7:40', '8:00'), ev('Leo abholen', 0, '14:30', '15:00'), ev('Mia bringen', 1, '7:40', '8:00')],
+  'calendar.ben': [ev('Fußball', 1, '19:00', '20:30'), ev('Werkstatt', 3, '8:00', '9:00'), ev('Leo bringen', 0, '7:30', '7:45'), ev('Mia abholen', 0, '13:30', '14:00'), ev('Leo bringen', 1, '7:30', '7:45')],
   'calendar.mia': [ev('Geburtstag Lina', 1, '15:00', '17:30')],
   'calendar.leo': [ev('Schwimmkurs', 6, '12:50', '13:50')],
   'calendar.schule': [
@@ -57,19 +58,38 @@ const states = {
   'person.ben': { state: 'not_home', attributes: {} },
   'person.mia': { state: 'Schule', attributes: {} },
   'person.leo': { state: 'KiTa', attributes: {} },
+  'sensor.fahrzeit_buero': { state: '24', attributes: { unit_of_measurement: 'min' } },
+  'todo.anna': { state: '3', attributes: {} },
+  'todo.ben': { state: '2', attributes: {} },
+  'todo.familie': { state: '2', attributes: {} },
+  'todo.einkauf': { state: '5', attributes: {} },
+};
+for (const id of Object.keys(cals)) states[id] = { state: 'off', attributes: { friendly_name: id.slice(9).replace(/^./, (c) => c.toUpperCase()), supported_features: id === 'calendar.familie' || id === 'calendar.anna' || id === 'calendar.ben' ? 7 : 0 } };
+let uid = 0;
+for (const list of Object.values(cals)) for (const e of list) e.uid = `u${++uid}`;
+const day = (n) => D(n).date;
+const todos = {
+  'todo.anna': [{ uid: 'a1', summary: 'Geschenke einpacken', status: 'needs_action', due: day(0) }, { uid: 'a2', summary: 'Steuerunterlagen sortieren', status: 'needs_action', due: day(-2) }, { uid: 'a3', summary: 'Fotobuch bestellen', status: 'needs_action' }],
+  'todo.ben': [{ uid: 'b1', summary: 'Winterreifen prüfen', status: 'needs_action', due: day(2) }, { uid: 'b2', summary: 'Lampe im Flur tauschen', status: 'needs_action' }],
+  'todo.familie': [{ uid: 'f1', summary: 'Weihnachtskarten schreiben', status: 'needs_action', due: day(1) }, { uid: 'f2', summary: 'Plätzchen backen', status: 'needs_action', due: day(3) }],
+  'todo.einkauf': ['Milch', 'Butter', 'Mehl', 'Äpfel', 'Kerzen'].map((x, i) => ({ uid: `e${i}`, summary: x, status: 'needs_action' })),
 };
 const config = {
   type: 'custom:ha-cal-card',
   theme: 'light',
   weather: 'weather.home',
-  family: { calendars: ['calendar.familie'] },
+  family: { calendars: ['calendar.familie'], tasks: 'todo.familie' },
+  shopping_list: 'todo.einkauf',
+  travel_times: ['Büro => sensor.fahrzeit_buero', 'Praxis => 15'],
+  bring_items: ['Sport => Sportbeutel', 'Spielzeugtag => Lieblingsspielzeug', 'Schwimm => Schwimmsachen'],
+  rain_items: ['Regenjacke', 'Matschhose'],
   groups: [
     { name: 'Schule', icon: 'school', person: 'Mia', calendars: ['calendar.schule'], merge: true },
     { name: 'KiTa', icon: 'kita', person: 'Leo', calendars: ['calendar.kita'], hide: ['Freispiel', 'Mittagessen', 'Ruhezeit'] },
   ],
   people: [
-    { name: 'Anna', code: 'A', calendars: ['calendar.anna'], entity: 'person.anna' },
-    { name: 'Ben', code: 'B', calendars: ['calendar.ben'], entity: 'person.ben' },
+    { name: 'Anna', code: 'A', calendars: ['calendar.anna'], entity: 'person.anna', tasks: 'todo.anna', driver: true },
+    { name: 'Ben', code: 'B', calendars: ['calendar.ben'], entity: 'person.ben', tasks: 'todo.ben', driver: true },
     { name: 'Mia', code: 'M', calendars: ['calendar.mia'], entity: 'person.mia' },
     { name: 'Leo', code: 'L', calendars: ['calendar.leo'], entity: 'person.leo' },
   ],
@@ -77,25 +97,50 @@ const config = {
   holiday_calendars: ['calendar.feiertage'],
 };
 
+const shots = [
+  ['docs/vorschau-jetzt.png', 'light', 'now', MORNING],
+  ['docs/vorschau-jetzt-dunkel.png', 'dark', 'now', MORNING],
+  ['docs/vorschau-tag.png', 'light', 'day', NOW],
+  ['docs/vorschau.png', 'light', 'week', NOW],
+  ['docs/vorschau-dunkel.png', 'dark', 'week', NOW],
+  ['docs/vorschau-monat.png', 'light', 'month', NOW],
+  ['docs/vorschau-aufgaben.png', 'light', 'tasks', NOW],
+  ['docs/vorschau-termin.png', 'light', 'week', NOW, 'view'],
+  ['docs/vorschau-termin-bearbeiten.png', 'dark', 'week', NOW, 'edit'],
+];
+const only = process.argv.slice(2);
 const browser = await chromium.launch();
-for (const [file, theme, view] of [['docs/vorschau.png', 'light', 'week'], ['docs/vorschau-dunkel.png', 'dark', 'week'], ['docs/vorschau-personen.png', 'light', 'people'], ['docs/vorschau-personen-dunkel.png', 'dark', 'people']]) {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 1024 }, deviceScaleFactor: 2, timezoneId: 'Europe/Berlin' });
-  await page.clock.setFixedTime(new Date(NOW));
+for (const [file, theme, view, now, dlg] of shots.filter((s) => !only.length || only.some((o) => s[0].includes(o)))) {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 1024 }, deviceScaleFactor: 2, timezoneId: 'Europe/Berlin', locale: 'de-DE' });
+  await page.clock.setFixedTime(new Date(now));
   page.on('pageerror', (e) => console.error(e));
+  page.on('console', (m) => m.type() === 'error' && console.error(m.text()));
   await page.setContent('<!DOCTYPE html><html><body style="margin:0"><div id="w" style="width:1280px;height:1024px"></div></body></html>');
   await page.addScriptTag({ content: card });
-  await page.evaluate(({ cals, forecast, states, config, theme, view }) => {
+  await page.evaluate(({ cals, forecast, states, config, theme, view, todos }) => {
     const el = document.createElement('ha-cal-card');
     el.setConfig({ ...config, theme, view, height: '1024px' });
     el.hass = {
       states,
       themes: { darkMode: theme === 'dark' },
       callApi: async (m, path) => cals[path.split('?')[0].replace('calendars/', '')] || [],
+      callWS: async (msg) => (msg.type === 'todo/item/list' ? { items: todos[msg.entity_id] || [] } : null),
+      callService: async () => {},
       connection: { subscribeMessage: (cb) => (setTimeout(() => cb({ forecast }), 10), Promise.resolve(() => {})) },
     };
     document.getElementById('w').appendChild(el);
-  }, { cals, forecast, states, config, theme, view });
+  }, { cals, forecast, states, config, theme, view, todos });
   await page.waitForTimeout(600);
+  if (dlg) {
+    await page.evaluate(() => {
+      const r = document.querySelector('ha-cal-card').shadowRoot;
+      const t = [...r.querySelectorAll('[data-ev]')].find((x) => x.textContent.includes('Zahnarzt'));
+      t.click();
+    });
+    await page.waitForTimeout(100);
+    if (dlg === 'edit') await page.evaluate(() => document.querySelector('ha-cal-card').shadowRoot.querySelector('[data-act="edit"]').click());
+    await page.waitForTimeout(150);
+  }
   await page.screenshot({ path: file });
   await page.close();
   console.log(file);

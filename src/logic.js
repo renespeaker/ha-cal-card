@@ -50,8 +50,12 @@ export function normEvent(raw, source) {
     end,
     allDay,
     location: raw.location || '',
+    description: raw.description || '',
     source: source || '',
     uid: raw.uid || '',
+    recurrence_id: raw.recurrence_id || '',
+    rrule: raw.rrule || '',
+    raw: String(raw.summary || ''),
   };
 }
 
@@ -163,7 +167,7 @@ export function bars(list, dayList) {
         break;
       }
     }
-    out.push({ title: e.title, kind: barKind(e.title), from, to, endsLater: e.end > last, until: e.end, startedEarlier: e.start < dayList[0] });
+    out.push({ title: e.title, kind: barKind(e.title), from, to, endsLater: e.end > last, until: e.end, startedEarlier: e.start < dayList[0], ev: e });
   }
   // Bänder stapeln, wenn sie sich überschneiden
   out.sort((a, b) => a.from - b.from || b.to - a.to);
@@ -200,7 +204,7 @@ export function mergeDay(list) {
   return [...all, { title: titles.join(' · '), start, end, allDay: false, merged: timed.length, parts: timed }];
 }
 
-const pad = (n) => String(n).padStart(2, '0');
+export const pad = (n) => String(n).padStart(2, '0');
 export const hm = (t) => {
   const d = new Date(t);
   return `${d.getHours()}:${pad(d.getMinutes())}`;
@@ -317,4 +321,223 @@ export function personStatus(st) {
   if (s === 'not_home') return 'unterwegs';
   if (s === 'unknown' || s === 'unavailable') return '';
   return s;
+}
+
+// ---------- Morgen-Überblick: losfahren, mitnehmen, bringen & abholen, morgen ----------
+
+/** „Stichwort => Wert“-Regeln aus einer Textliste; Zeilen ohne „=>“ fallen weg. */
+export function parseRules(list) {
+  const out = [];
+  for (const line of Array.isArray(list) ? list : []) {
+    if (typeof line !== 'string') continue;
+    const i = line.indexOf('=>');
+    if (i < 0) continue;
+    const key = line.slice(0, i).trim();
+    const value = line.slice(i + 2).trim();
+    if (key && value) out.push({ key, value });
+  }
+  return out;
+}
+
+const fold = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+export const mentions = (text, key) => fold(text).includes(fold(key));
+
+const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** Ganzes Wort, ohne Groß/klein: „bringen“ zählt nicht in „rausbringen“. */
+export function hasWord(text, words) {
+  const list = (words || []).map((w) => String(w).trim()).filter(Boolean);
+  if (!text || !list.length) return false;
+  return new RegExp(`(^|[^\\p{L}\\p{N}])(${list.map(escRe).join('|')})($|[^\\p{L}\\p{N}])`, 'iu').test(text);
+}
+
+/**
+ * Wann losfahren: die erste Regel aus travel_times, deren Stichwort im Titel oder Ort steht,
+ * liefert die Fahrzeit – als Sensor (Waze …) über minutesOf oder als feste Minutenzahl.
+ */
+export function departure(e, rules, minutesOf, buffer = 0) {
+  if (!e || e.allDay) return null;
+  const rule = rules.find((r) => mentions(`${e.title} ${e.location || ''}`, r.key));
+  if (!rule) return null;
+  const fixed = /^\d+(?:[.,]\d+)?$/.test(rule.value) ? Number(rule.value.replace(',', '.')) : NaN;
+  const min = Number.isFinite(fixed) ? fixed : minutesOf(rule.value);
+  if (min === null || min === undefined || !Number.isFinite(min) || min < 0) return null;
+  const m = Math.round(min);
+  return { leave: e.start - (m + Math.max(0, Number(buffer) || 0)) * 60000, minutes: m, sensor: Number.isFinite(fixed) ? '' : rule.value };
+}
+
+const TAKE = /^\s*(?:mitnehmen|mitbringen|einpacken|take|bring)\s*:\s*(.+)$/gimu;
+
+/** Wetterlagen, bei denen Regensachen mit sollen. */
+export function rainy(f) {
+  if (!f) return false;
+  if (/rain|pour|hail/.test(f.condition || '')) return true;
+  if (Number(f.precipitation_probability) >= 50) return true;
+  return Number(f.precipitation) >= 1;
+}
+
+/**
+ * Was eine Person heute mitnehmen muss: Sachen aus bring_items, deren Stichwort in einem ihrer
+ * Termine steht (Titel oder Notiz), „Mitnehmen: …“-Zeilen aus den Notizen und bei Regen die
+ * Regensachen, sofern sie noch aus dem Haus geht. Vorbei ist vorbei. Jede Sache einmal.
+ */
+export function bringList(list, rules, { now, rain = false, rainItems = [] }) {
+  const out = [];
+  const add = (s, why) => {
+    const t = String(s || '').trim();
+    if (t && !out.some((o) => fold(o.item) === fold(t))) out.push({ item: t, why: why || '' });
+  };
+  const live = list.filter((e) => e.end > now);
+  for (const e of live) {
+    const text = `${e.title} ${e.description || ''}`;
+    for (const r of rules) if (mentions(text, r.key)) add(r.value, e.title);
+    for (const m of String(e.description || '').matchAll(TAKE)) m[1].split(/[,;]/).forEach((x) => add(x, e.title));
+  }
+  if (rain && live.some((e) => !e.allDay)) for (const r of rainItems) add(r, 'Regen');
+  return out;
+}
+
+export const RIDE_WORDS = ['abholen', 'abholung', 'holen', 'holt', 'bringen', 'bringt', 'hinbringen', 'fahrdienst', 'fahrt'];
+export const PICKUP_WORDS = ['abholen', 'abholung', 'holen', 'holt'];
+
+/** Die nächsten n Werktage (Mo–Fr) ab heute, am Wochenende ab Montag. */
+export function schoolDays(t, n = 5) {
+  const out = [];
+  let d = dayStart(t);
+  while (out.length < n) {
+    const wd = new Date(d).getDay();
+    if (wd !== 0 && wd !== 6) out.push(d);
+    d = addDays(d, 1);
+  }
+  return out;
+}
+
+/**
+ * Wer bringt und holt ein Kind, Tag für Tag. Hat der Schul- oder KiTa-Kalender an dem Tag
+ * zeitliche Termine, wird gebracht (erster Beginn) und abgeholt (letztes Ende). Ein Termin
+ * „Clara abholen“ / „Clara bringen“ an dem Tag plant das; wer fährt, ist der Besitzer des
+ * Termins oder ein im Titel genannter Fahrer. Ohne zeitliche Termine ist der Tag frei.
+ * rides: [{ ...event, owner }]   drivers: Namen der Fahrer
+ */
+export function runDays(child, school, rides, dayList, drivers) {
+  return dayList.map((d) => {
+    const end = addDays(d, 1);
+    const on = (e) => e.start < end && e.end > d;
+    const lessons = school.filter((e) => !e.allDay && on(e)).sort((a, b) => a.start - b.start);
+    if (!lessons.length) {
+      const all = school.find((e) => e.allDay && on(e));
+      return { date: d, off: all ? shortTitle(all.title) : 'frei' };
+    }
+    const mine = rides.filter((r) => on(r) && hasWord(r.title, RIDE_WORDS) && hasWord(r.title, [child]));
+    const leg = (pickup, time) => {
+      const r = mine.find((x) => hasWord(x.title, PICKUP_WORDS) === pickup);
+      if (!r) return { time, planned: false, driver: '' };
+      const named = drivers.find((n) => n !== child && hasWord(`${r.title} ${r.description || ''}`, [n]));
+      const driver = named || (r.owner && drivers.includes(r.owner) ? r.owner : '');
+      return { time, planned: true, driver };
+    };
+    return { date: d, bring: leg(false, lessons[0].start), pickup: leg(true, Math.min(end, Math.max(...lessons.map((e) => e.end)))) };
+  });
+}
+
+/** „16:00“ → Minuten nach Mitternacht. */
+export function clockMin(v, dflt) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(v === undefined || v === null ? '' : v).trim());
+  if (!m || +m[1] > 23 || +m[2] > 59) return dflt;
+  return +m[1] * 60 + +m[2];
+}
+
+/**
+ * Konflikte an einem Tag: dieselbe Person doppelt gebucht, und Zeiten, in denen alle Fahrer
+ * gleichzeitig weg sind. people: [{ name, events }]   drivers: Namen
+ */
+export function conflicts(people, d, drivers) {
+  const end = addDays(d, 1);
+  const timed = (p) => onDay(p.events, d).filter((e) => !e.allDay && e.start >= d && e.end <= end && e.end > e.start);
+  const out = [];
+  for (const p of people) {
+    const list = timed(p).sort((a, b) => a.start - b.start);
+    for (let i = 0; i < list.length; i++)
+      for (let j = i + 1; j < list.length; j++) {
+        const a = list[i];
+        const b = list[j];
+        if (b.start >= a.end) break;
+        if (a.title === b.title) continue;
+        out.push({ kind: 'double', who: [p.name], start: b.start, end: Math.min(a.end, b.end), text: `${a.title} + ${b.title}` });
+      }
+  }
+  const ds = people.filter((p) => drivers.includes(p.name));
+  if (ds.length >= 2) {
+    // Schnittmenge der Abwesenheiten aller Fahrer
+    let spans = timed(ds[0]).map((e) => [e.start, e.end, [e.title]]);
+    for (const p of ds.slice(1)) {
+      const next = [];
+      for (const [s, t, why] of spans)
+        for (const e of timed(p)) {
+          const a = Math.max(s, e.start);
+          const b = Math.min(t, e.end);
+          if (b - a >= 15 * 60000) next.push([a, b, [...why, e.title]]);
+        }
+      spans = next;
+    }
+    for (const [s, t, why] of spans) {
+      if (new Set(why).size === 1) continue; // ein gemeinsamer Termin, z. B. alle beim Zahnarzt
+      out.push({ kind: 'away', who: ds.map((p) => p.name), start: s, end: t, text: why.join(' + ') });
+    }
+  }
+  return out.sort((a, b) => a.start - b.start);
+}
+
+/** Wörter, die „bald“ zählen: Ferien, Urlaub, Geburtstage … */
+export const SOON_WORDS = ['ferien', 'urlaub', 'geburtstag', 'feiertag', 'ausflug', 'reise', 'besuch'];
+
+/** Kommende Termine mit einem der Wörter (oder aus extra), jeweils einmal, die nächsten n. */
+export function soonList(list, now, words, n = 5, horizon = 60) {
+  const until = addDays(dayStart(now), horizon + 1);
+  const seen = new Set();
+  return list
+    .filter((e) => e.start > now && e.start < until && (e.soon || words.some((w) => mentions(e.title, w))))
+    .sort((a, b) => a.start - b.start)
+    .filter((e) => {
+      const k = shortTitle(e.title).toLowerCase();
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    })
+    .slice(0, n);
+}
+
+/** „in 3 Tagen“, „morgen“, „heute“. */
+export function inDays(t, now) {
+  const n = Math.round((dayStart(t) - dayStart(now)) / DAY);
+  return n <= 0 ? 'heute' : n === 1 ? 'morgen' : `in ${n} Tagen`;
+}
+
+/** Offene Aufgaben einer todo-Liste in Gruppen: Überfällig, Heute, Demnächst, Ohne Datum. */
+export function taskGroups(items, now) {
+  const d = dayStart(now);
+  const g = { over: [], today: [], soon: [], none: [] };
+  for (const it of items || []) {
+    if (it.status === 'completed') continue;
+    if (!it.due) {
+      g.none.push(it);
+      continue;
+    }
+    const due = /^\d{4}-\d{2}-\d{2}$/.test(it.due) ? new Date(+it.due.slice(0, 4), +it.due.slice(5, 7) - 1, +it.due.slice(8, 10)).getTime() : new Date(it.due).getTime();
+    const x = { ...it, dueT: due, dueDay: dayStart(due) };
+    if (x.dueDay < d) g.over.push(x);
+    else if (x.dueDay === d) g.today.push(x);
+    else g.soon.push(x);
+  }
+  for (const k of ['over', 'today', 'soon']) g[k].sort((a, b) => a.dueT - b.dueT);
+  return g;
+}
+
+/** Monatsraster: Montag vor dem 1. bis Sonntag nach dem Letzten. */
+export function monthGrid(year, month) {
+  const first = new Date(year, month, 1);
+  const start = addDays(first.getTime(), -((first.getDay() + 6) % 7));
+  const last = new Date(year, month + 1, 0);
+  const end = addDays(last.getTime(), 7 - (((last.getDay() + 6) % 7) + 1));
+  const weeks = Math.round(((end - start) / DAY + 1) / 7);
+  return Array.from({ length: weeks }, (_, w) => days(addDays(start, w * 7), 7));
 }

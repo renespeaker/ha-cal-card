@@ -83,3 +83,105 @@ test('Kopftext und Datum', () => {
   assert.equal(rangeLabel(dl[0], dl[6]), '21.–27. Dezember');
   assert.equal(rangeLabel(new Date(2026, 11, 29).getTime(), new Date(2027, 0, 4).getTime()), '29. Dezember – 4. Januar');
 });
+
+import { parseRules, departure, bringList, rainy, runDays, schoolDays, conflicts, soonList, taskGroups, monthGrid, clockMin, inDays, hasWord } from '../src/logic.js';
+
+const T = (s) => new Date(s).getTime();
+
+test('Regeln „Stichwort => Wert“', () => {
+  assert.deepEqual(parseRules(['Schule => sensor.waze_schule', 'kaputt', ' Sport =>  Sportbeutel ', 7]), [
+    { key: 'Schule', value: 'sensor.waze_schule' },
+    { key: 'Sport', value: 'Sportbeutel' },
+  ]);
+});
+
+test('Losfahren: Fahrzeit aus Sensor oder fester Zahl, mit Puffer', () => {
+  const e = ev('Schule', '2026-12-21T08:00:00+01:00', '2026-12-21T13:15:00+01:00');
+  const rules = parseRules(['Zahnarzt => 15', 'schule => sensor.waze']);
+  const d = departure(e, rules, (id) => (id === 'sensor.waze' ? 11.4 : undefined), 5);
+  assert.equal(d.minutes, 11);
+  assert.equal(new Date(d.leave).getHours() * 60 + new Date(d.leave).getMinutes(), 7 * 60 + 44);
+  const z = departure({ ...e, title: 'Kontrolle', location: 'Zahnarzt Dr. Muster' }, rules, () => undefined, 0);
+  assert.equal(z.minutes, 15);
+  assert.equal(departure({ ...e, title: 'Kino' }, rules, () => 3), null);
+  assert.equal(departure(e, rules, () => undefined), null); // Sensor ohne Zahl
+});
+
+test('Mitnehmen: Stichwörter, Notizzeilen, Regen; Vorbeies zählt nicht', () => {
+  const now = T('2026-12-21T07:15:00+01:00');
+  const a = { ...ev('Sport', '2026-12-21T10:00:00+01:00', '2026-12-21T11:00:00+01:00'), description: 'Mitnehmen: Turnschuhe, Trinkflasche' };
+  const old = ev('Flöte', '2026-12-21T06:00:00+01:00', '2026-12-21T07:00:00+01:00');
+  const items = bringList([a, old], parseRules(['sport => Sportbeutel', 'Flöte => Flöte']), { now, rain: true, rainItems: ['Regenjacke'] });
+  assert.deepEqual(items.map((x) => x.item), ['Sportbeutel', 'Turnschuhe', 'Trinkflasche', 'Regenjacke']);
+  assert.deepEqual(bringList([], [], { now, rain: true, rainItems: ['Regenjacke'] }), []); // ohne Termin kein Regenzeug
+  assert.equal(rainy({ condition: 'rainy' }), true);
+  assert.equal(rainy({ condition: 'cloudy', precipitation_probability: 60 }), true);
+  assert.equal(rainy({ condition: 'sunny' }), false);
+});
+
+test('Bringen & Abholen: geplant, Fahrer, Lücke und freie Tage', () => {
+  const mo = T('2026-12-21T00:00:00+01:00');
+  const school = [
+    ev('Mathe', '2026-12-21T08:00:00+01:00', '2026-12-21T08:45:00+01:00'),
+    ev('Sport', '2026-12-21T12:30:00+01:00', '2026-12-21T13:15:00+01:00'),
+    ev('Weihnachtsferien', '2026-12-23', '2027-01-07'),
+  ];
+  const rides = [
+    { ...ev('Clara bringen', '2026-12-21T07:40:00+01:00', '2026-12-21T08:00:00+01:00'), owner: 'Anna' },
+    { ...ev('Clara rausbringen', '2026-12-21T13:00:00+01:00', '2026-12-21T13:30:00+01:00'), owner: 'Ben' },
+  ];
+  const r = runDays('Clara', school, rides, schoolDays(mo, 3), ['Anna', 'Ben']);
+  assert.equal(r[0].bring.driver, 'Anna');
+  assert.equal(r[0].bring.planned, true);
+  assert.equal(r[0].pickup.planned, false); // „rausbringen“ ist kein Abholen
+  assert.equal(new Date(r[0].pickup.time).getHours(), 13);
+  assert.equal(r[1].off, 'frei');
+  assert.equal(r[2].off, 'Weihnachtsferien');
+  const named = runDays('Clara', school, [{ ...ev('Ben holt Clara', '2026-12-21T13:15:00+01:00', '2026-12-21T13:30:00+01:00'), owner: '' }], [mo], ['Anna', 'Ben']);
+  assert.equal(named[0].pickup.driver, 'Ben');
+  assert.equal(hasWord('Clara abholen', ['abholen']), true);
+});
+
+test('Werktage überspringen das Wochenende', () => {
+  const sa = T('2026-12-19T09:00:00+01:00');
+  assert.deepEqual(schoolDays(sa, 2).map((d) => new Date(d).getDate()), [21, 22]);
+});
+
+test('Konflikte: doppelt gebucht und alle Fahrer gleichzeitig weg', () => {
+  const d = T('2026-12-22T00:00:00+01:00');
+  const people = [
+    { name: 'Anna', events: [ev('Stammtisch', '2026-12-22T19:00:00+01:00', '2026-12-22T22:00:00+01:00')] },
+    { name: 'Ben', events: [ev('Yoga', '2026-12-22T19:30:00+01:00', '2026-12-22T21:00:00+01:00'), ev('Friseur', '2026-12-22T10:00:00+01:00', '2026-12-22T11:00:00+01:00'), ev('Call', '2026-12-22T10:30:00+01:00', '2026-12-22T11:30:00+01:00')] },
+    { name: 'Mia', events: [] },
+  ];
+  const c = conflicts(people, d, ['Anna', 'Ben']);
+  assert.deepEqual(c.map((x) => x.kind), ['double', 'away']);
+  assert.equal(new Date(c[1].start).getHours() * 60 + new Date(c[1].start).getMinutes(), 19 * 60 + 30);
+  // derselbe Termin bei beiden ist kein „alle weg“-Konflikt
+  const same = [
+    { name: 'Anna', events: [ev('Zahnarzt', '2026-12-22T16:30:00+01:00', '2026-12-22T17:30:00+01:00')] },
+    { name: 'Ben', events: [ev('Zahnarzt', '2026-12-22T16:30:00+01:00', '2026-12-22T17:30:00+01:00')] },
+  ];
+  assert.equal(conflicts(same, d, ['Anna', 'Ben']).length, 0);
+});
+
+test('Bald: passende Termine einmal, der Reihe nach', () => {
+  const now = T('2026-12-21T07:00:00+01:00');
+  const list = [ev('Weihnachtsferien', '2026-12-23', '2027-01-07'), ev('Weihnachtsferien', '2026-12-23', '2027-01-07'), ev('Zahnarzt', '2026-12-22T10:00:00+01:00', '2026-12-22T11:00:00+01:00'), ev('Geburtstag Oma', '2026-12-26', '2026-12-27')];
+  const s = soonList(list, now, ['ferien', 'geburtstag']);
+  assert.deepEqual(s.map((e) => e.title), ['Weihnachtsferien', 'Geburtstag Oma']);
+  assert.equal(inDays(s[0].start, now), 'in 2 Tagen');
+});
+
+test('Aufgaben-Gruppen und Monatsraster', () => {
+  const now = T('2026-12-21T09:00:00+01:00');
+  const g = taskGroups([{ summary: 'a', due: '2026-12-18', status: 'needs_action' }, { summary: 'b', due: '2026-12-21', status: 'needs_action' }, { summary: 'c', status: 'needs_action' }, { summary: 'd', due: '2026-12-24', status: 'needs_action' }, { summary: 'e', status: 'completed' }], now);
+  assert.deepEqual([g.over, g.today, g.soon, g.none].map((x) => x.map((i) => i.summary)), [['a'], ['b'], ['d'], ['c']]);
+  const m = monthGrid(2026, 11);
+  assert.equal(m.length, 5);
+  assert.equal(new Date(m[0][0]).getDate(), 30);
+  assert.equal(new Date(m[4][6]).getDate(), 3);
+  assert.equal(monthGrid(2027, 1).length, 4); // Februar 2027 beginnt montags
+  assert.equal(clockMin('16:30', 0), 990);
+  assert.equal(clockMin('25:00', 7), 7);
+});

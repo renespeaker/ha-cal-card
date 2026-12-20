@@ -7,7 +7,8 @@ icon: mdi:calendar-month
 cards:
   - type: custom:ha-cal-card
     theme: auto                  # light | dark | auto
-    view: week                   # Startansicht: week | people
+    view: now                    # Startansicht: now | day | week | month | tasks
+    # views: [now, day, week, month, tasks]   # optional: nur diese Ansichten oben
     days: 7                      # heute + 6 Tage
     reset_after: 120             # nach 2 Minuten ohne Berührung zurück zu Woche/heute (0 = nie)
     day_start: 7                 # Zeitraster der Personen-Ansicht (wird bei früheren/späteren Terminen erweitert)
@@ -15,6 +16,7 @@ cards:
     weather: weather.home        # optional: Wetter im Tageskopf
     family:
       calendars: [calendar.familie]
+      tasks: todo.familie        # optional: Aufgaben der Familie
       # Termine mit Kürzel („C: Englisch“, „A, B: Hausputz“) gehen an die Personen mit diesem Kürzel
     groups:                      # Bereiche wie Schule oder KiTa, als eigene Zeile
       - name: Schule
@@ -37,11 +39,25 @@ cards:
         code: A                  # Kürzel im Familienkalender (Standard: erster Buchstabe)
         calendars: [calendar.anna]
         entity: person.anna      # optional: „zuhause“ / „unterwegs“ / Zone unter dem Namen
+        tasks: todo.anna         # optional: eigene Aufgabenliste
+        driver: true             # fährt die Kinder (Standard: alle, die nicht Kind eines Bereichs sind)
       - name: Ben
         calendars: [calendar.ben]
+        driver: true
       - name: Mia
         calendars: [calendar.mia]
       - name: Leo
         calendars: [calendar.leo]
     waste_calendars: [calendar.abfall]       # optional: Tonne im Tageskopf
     holiday_calendars: [calendar.feiertage]  # optional: Feiertag im Tageskopf
+    shopping_list: todo.einkauf              # optional: Einkaufsliste (z. B. Bring!)
+    travel_times:                            # Stichwort im Titel/Ort => Fahrzeit (Sensor in Minuten oder feste Zahl)
+      - Büro => sensor.fahrzeit_buero
+      - Praxis => 15
+    travel_buffer: 5                         # Minuten Puffer beim Losfahren
+    bring_items:                             # Stichwort in Termin/Notiz => Sache für „Heute mitnehmen“
+      - Sport => Sportbeutel
+      - Schwimm => Schwimmsachen
+    rain_items: [Regenjacke, Matschhose]     # bei Regen in der Vorhersage
+    countdowns: [Konzert]                    # weitere Wörter für „Bald“
+    evening_from: '16:00'                    # ab dann Hinweise für heute Abend (Tonne, Schließtage)
