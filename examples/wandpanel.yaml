@@ -60,5 +60,6 @@ cards:
       - Sport => Sportbeutel
       - Schwimm => Schwimmsachen
     rain_items: [Regenjacke, Matschhose]     # bei Regen in der Vorhersage
+    overdue_collapse: 30                     # länger überfällige Aufgaben als eine Zeile „+N ältere“ (0 = alle zeigen)
     countdowns: [Konzert]                    # weitere Wörter für „Bald“
     evening_from: '16:00'                    # ab dann Hinweise für heute Abend (Tonne, Schließtage)

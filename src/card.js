@@ -38,7 +38,7 @@ import {
   monthGrid,
 } from './logic.js';
 
-const VERSION = '0.2.1';
+const VERSION = '0.2.2';
 const DESIGN_W = 1280;
 const DESIGN_H = 1024;
 const MIN = 60000;
@@ -370,7 +370,7 @@ class HaCalCard extends HTMLElement {
     }
     if (config.family !== undefined && (typeof config.family !== 'object' || Array.isArray(config.family))) throw new Error('ha-cal-card: "family" muss eine Zuordnung sein');
     const arr = (v) => (v === undefined || v === null ? [] : Array.isArray(v) ? v : [v]);
-    const c = { theme: 'light', days: 7, view: 'now', day_start: 7, day_end: 21, reset_after: 120, travel_buffer: 5, evening_from: '16:00', ...config };
+    const c = { theme: 'light', days: 7, view: 'now', day_start: 7, day_end: 21, reset_after: 120, overdue_collapse: 30, travel_buffer: 5, evening_from: '16:00', ...config };
     c.family = c.family ? { name: 'Familie', icon: 'family', ...c.family, calendars: arr(c.family.calendars || c.family.calendar) } : null;
     c.groups = (c.groups || []).map((g) => ({ ...g, calendars: arr(g.calendars || g.calendar) }));
     c.people = (c.people || []).map((p) => ({ ...p, calendars: arr(p.calendars || p.calendar) }));
@@ -395,6 +395,7 @@ class HaCalCard extends HTMLElement {
     this._weekOff = 0;
     this._monthOff = 0;
     this._done = [];
+    this._showOld = null;
   }
 
   _views() {
@@ -608,9 +609,15 @@ class HaCalCard extends HTMLElement {
   _onClick(ev) {
     this._touched();
     if (this._el && ev.target === this._el.ov) return this._closeDlg();
-    const t = ev.target.closest('[data-act],[data-view],[data-date],[data-ev],[data-new],[data-todo],[data-undo],[data-addtask],[data-seg],[data-nav]');
+    const t = ev.target.closest('[data-old],[data-act],[data-view],[data-date],[data-ev],[data-new],[data-todo],[data-undo],[data-addtask],[data-seg],[data-nav]');
     if (!t) return;
     const d = t.dataset;
+    if (d.old) {
+      this._showOld = this._showOld || new Set();
+      if (this._showOld.has(d.old)) this._showOld.delete(d.old);
+      else this._showOld.add(d.old);
+      return this._render();
+    }
     if (d.act) return this._act(d.act, t);
     if (d.seg) return this._seg(t);
     if (d.view) {
@@ -1226,13 +1233,24 @@ class HaCalCard extends HTMLElement {
       if (!arr.length) return;
       list += `<div class="grp${w ? ' w' : ''}">${title}</div>${arr.map((x) => row(x, w)).join('')}`;
     };
-    sec('Überfällig', g.over, true);
+    // Sehr alte überfällige Einträge zusammenfassen (overdue_collapse Tage, 0 = aus)
+    const lim = Number(this._config.overdue_collapse);
+    const cut = lim > 0 ? addDays(dayStart(now), -lim) : -Infinity;
+    const old = g.over.filter((x) => x.dueDay < cut);
+    const recent = g.over.filter((x) => x.dueDay >= cut);
+    const showOld = this._showOld && this._showOld.has(entity);
+    sec('Überfällig', recent, true);
+    if (old.length) {
+      if (!recent.length) list += '<div class="grp w">Überfällig</div>';
+      list += `<button class="tk more2" data-old="${esc(entity)}"><span class="chk" style="border-style:dashed"></span><span><span class="tt">${showOld ? 'Ältere ausblenden' : `+${old.length} ältere`}</span><small>länger als ${lim} Tage überfällig</small></span></button>`;
+      if (showOld) list += old.map((x) => row(x, true)).join('');
+    }
     sec('Heute', g.today);
     if (done.length) list += done.map((x) => `<button class="tk done" data-undo="${this._done.indexOf(x)}"><span class="chk"></span><span><span class="tt">${esc(x.summary)}</span><small>erledigt · <span class="undo">Rückgängig</span></small></span></button>`).join('');
     sec('Demnächst', g.soon);
     sec('Ohne Datum', g.none);
     if (!open && !done.length) list = '<div class="empty">Nichts offen.</div>';
-    const st = g.over.length ? `${g.over.length} überfällig` : g.today.length ? `${g.today.length} für heute` : open ? `${open} offen` : 'alles erledigt';
+    const st = recent.length ? `${recent.length} überfällig${old.length ? ` · ${old.length} älter` : ''}` : old.length ? `${old.length} länger überfällig` : g.today.length ? `${g.today.length} für heute` : open ? `${open} offen` : 'alles erledigt';
     return `<div class="card tc"${big ? ' style="flex:1"' : ''}><div class="top">${avatar(icon, name)}<div style="min-width:0"><div class="nm">${esc(name)}</div><div class="st">${esc(st)}</div></div><div class="cntb">${open}</div></div><div class="tlist">${list}</div><button class="addb" data-addtask="${esc(entity)}"><b>＋</b>Aufgabe</button></div>`;
   }
 
