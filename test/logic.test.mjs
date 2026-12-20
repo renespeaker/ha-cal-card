@@ -127,19 +127,19 @@ test('Bringen & Abholen: geplant, Fahrer, Lücke und freie Tage', () => {
     ev('Weihnachtsferien', '2026-12-23', '2027-01-07'),
   ];
   const rides = [
-    { ...ev('Clara bringen', '2026-12-21T07:40:00+01:00', '2026-12-21T08:00:00+01:00'), owner: 'Anna' },
-    { ...ev('Clara rausbringen', '2026-12-21T13:00:00+01:00', '2026-12-21T13:30:00+01:00'), owner: 'Ben' },
+    { ...ev('Mia bringen', '2026-12-21T07:40:00+01:00', '2026-12-21T08:00:00+01:00'), owner: 'Anna' },
+    { ...ev('Mia rausbringen', '2026-12-21T13:00:00+01:00', '2026-12-21T13:30:00+01:00'), owner: 'Ben' },
   ];
-  const r = runDays('Clara', school, rides, schoolDays(mo, 3), ['Anna', 'Ben']);
+  const r = runDays('Mia', school, rides, schoolDays(mo, 3), ['Anna', 'Ben']);
   assert.equal(r[0].bring.driver, 'Anna');
   assert.equal(r[0].bring.planned, true);
   assert.equal(r[0].pickup.planned, false); // „rausbringen“ ist kein Abholen
   assert.equal(new Date(r[0].pickup.time).getHours(), 13);
   assert.equal(r[1].off, 'frei');
   assert.equal(r[2].off, 'Weihnachtsferien');
-  const named = runDays('Clara', school, [{ ...ev('Ben holt Clara', '2026-12-21T13:15:00+01:00', '2026-12-21T13:30:00+01:00'), owner: '' }], [mo], ['Anna', 'Ben']);
+  const named = runDays('Mia', school, [{ ...ev('Ben holt Mia', '2026-12-21T13:15:00+01:00', '2026-12-21T13:30:00+01:00'), owner: '' }], [mo], ['Anna', 'Ben']);
   assert.equal(named[0].pickup.driver, 'Ben');
-  assert.equal(hasWord('Clara abholen', ['abholen']), true);
+  assert.equal(hasWord('Mia abholen', ['abholen']), true);
 });
 
 test('Werktage überspringen das Wochenende', () => {

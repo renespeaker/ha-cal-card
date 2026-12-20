@@ -419,7 +419,7 @@ export function schoolDays(t, n = 5) {
 /**
  * Wer bringt und holt ein Kind, Tag für Tag. Hat der Schul- oder KiTa-Kalender an dem Tag
  * zeitliche Termine, wird gebracht (erster Beginn) und abgeholt (letztes Ende). Ein Termin
- * „Clara abholen“ / „Clara bringen“ an dem Tag plant das; wer fährt, ist der Besitzer des
+ * „Mia abholen“ / „Mia bringen“ an dem Tag plant das; wer fährt, ist der Besitzer des
  * Termins oder ein im Titel genannter Fahrer. Ohne zeitliche Termine ist der Tag frei.
  * rides: [{ ...event, owner }]   drivers: Namen der Fahrer
  */
