@@ -127,19 +127,19 @@ test('Bringen & Abholen: geplant, Fahrer, Lücke und freie Tage', () => {
     ev('Weihnachtsferien', '2026-12-23', '2027-01-07'),
   ];
   const rides = [
-    { ...ev('Clara bringen', '2026-12-21T07:40:00+01:00', '2026-12-21T08:00:00+01:00'), owner: 'Anna' },
-    { ...ev('Clara rausbringen', '2026-12-21T13:00:00+01:00', '2026-12-21T13:30:00+01:00'), owner: 'Ben' },
+    { ...ev('Mia bringen', '2026-12-21T07:40:00+01:00', '2026-12-21T08:00:00+01:00'), owner: 'Anna' },
+    { ...ev('Mia rausbringen', '2026-12-21T13:00:00+01:00', '2026-12-21T13:30:00+01:00'), owner: 'Ben' },
   ];
-  const r = runDays('Clara', school, rides, schoolDays(mo, 3), ['Anna', 'Ben']);
+  const r = runDays('Mia', school, rides, schoolDays(mo, 3), ['Anna', 'Ben']);
   assert.equal(r[0].bring.driver, 'Anna');
   assert.equal(r[0].bring.planned, true);
   assert.equal(r[0].pickup.planned, false); // „rausbringen“ ist kein Abholen
   assert.equal(new Date(r[0].pickup.time).getHours(), 13);
   assert.equal(r[1].off, 'frei');
   assert.equal(r[2].off, 'Weihnachtsferien');
-  const named = runDays('Clara', school, [{ ...ev('Ben holt Clara', '2026-12-21T13:15:00+01:00', '2026-12-21T13:30:00+01:00'), owner: '' }], [mo], ['Anna', 'Ben']);
+  const named = runDays('Mia', school, [{ ...ev('Ben holt Mia', '2026-12-21T13:15:00+01:00', '2026-12-21T13:30:00+01:00'), owner: '' }], [mo], ['Anna', 'Ben']);
   assert.equal(named[0].pickup.driver, 'Ben');
-  assert.equal(hasWord('Clara abholen', ['abholen']), true);
+  assert.equal(hasWord('Mia abholen', ['abholen']), true);
 });
 
 test('Werktage überspringen das Wochenende', () => {
@@ -201,4 +201,22 @@ test('mergeDay: nur Termine aus den genannten Kalendern', async () => {
   assert.equal(mergeDay(list, true).length, 1);
   assert.equal(mergeable(list[2], ['calendar.unterricht']), false);
   assert.equal(mergeable(list[2], true), true);
+});
+
+test('normEvent: zeitliche Termine ab 24 Stunden laufen als Band', async () => {
+  const { runDays, schoolDays } = await import('../src/logic.js');
+  const e = ev('Besuch', '2026-12-20T14:00:00+01:00', '2026-12-23T12:00:00+01:00');
+  assert.equal(e.allDay, true);
+  assert.equal(e.timed, true);
+  const b = bars([e], days(new Date(2026, 11, 20).getTime(), 7));
+  assert.equal(b.bars.length, 1);
+  assert.equal(b.bars[0].to, 3);
+  assert.equal(ev('Nacht', '2026-12-20T22:00:00+01:00', '2026-12-21T06:00:00+01:00').allDay, false);
+  // Öffnungszeiten 6–18 zählen nicht, wenn es kürzere Termine gibt
+  const mo = new Date(2026, 11, 21).getTime();
+  const kita = [ev('Öffnungszeit', '2026-12-21T06:00:00+01:00', '2026-12-21T18:00:00+01:00'), ev('Turnen', '2026-12-21T09:00:00+01:00', '2026-12-21T10:00:00+01:00')];
+  const r = runDays('Leo', kita, [], schoolDays(mo, 1), []);
+  assert.equal(new Date(r[0].bring.time).getHours(), 9);
+  const only = runDays('Leo', [kita[0]], [], schoolDays(mo, 1), []);
+  assert.equal(new Date(only[0].bring.time).getHours(), 6);
 });

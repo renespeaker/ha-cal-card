@@ -38,7 +38,7 @@ import {
   monthGrid,
 } from './logic.js';
 
-const VERSION = '0.2.0';
+const VERSION = '0.2.1';
 const DESIGN_W = 1280;
 const DESIGN_H = 1024;
 const MIN = 60000;
@@ -754,11 +754,14 @@ class HaCalCard extends HTMLElement {
     const by = this._byCal || {};
     const dayList = schoolDays(now, 5);
     const drivers = this._drivers();
-    return groups.map((g) => ({
+    const out = groups.map((g) => ({
       g,
       // ungefiltert: auch ausgeblendeter Tagesablauf heißt „KiTa ist offen“
       days: runDays(g.person, (Array.isArray(g.runs) ? g.runs : g.calendars).flatMap((id) => by[id] || []), rides, dayList, drivers),
     }));
+    // Ohne eine einzige eingetragene Fahrt in diesen Tagen wäre alles „? fehlt“: dann gar nicht zeigen
+    const planned = out.some((r) => r.days.some((x) => !x.off && (x.bring.planned || x.pickup.planned)));
+    return planned || this._config.runs_always ? out : [];
   }
 
   _monthGrid() {
@@ -891,6 +894,11 @@ class HaCalCard extends HTMLElement {
     }
     const rest = col.timed.filter((e) => e.end > now && e !== cur && e !== next);
     if (rest.length) h += `<div class="tl2"><div class="lbl" style="margin:0 0 2px">Später</div>${rest.map((e) => `<div${this._reg(e)}><b>${hm(e.start)}</b><span>${esc(e.merged ? e.group : e.title)}</span></div>`).join('')}</div>`;
+    else if (!cur && colT) {
+      // Heute steht nichts mehr an: Ausblick auf morgen
+      const tm = [...colT.all.map((e) => ({ e, t: 'ganzt.' })), ...colT.timed.filter((e) => e !== next).map((e) => ({ e, t: hm(e.start) }))];
+      if (tm.length) h += `<div class="tl2"><div class="lbl" style="margin:0 0 2px">Morgen</div>${tm.slice(0, 6).map(({ e, t }) => `<div${this._reg(e)}><b>${t}</b><span>${esc(e.merged ? e.group : e.title)}</span></div>`).join('')}</div>`;
+    }
     void i;
     return h + '</div>';
   }
@@ -1379,7 +1387,7 @@ class HaCalCard extends HTMLElement {
     const dt = new Date(e.start);
     const endDay = new Date(e.end - 1);
     const multi = dayStart(e.end - 1) !== d;
-    const when = e.allDay
+    const when = e.allDay && !e.timed
       ? multi
         ? `${WD[dt.getDay()]} ${dt.getDate()}.${dt.getMonth() + 1}. – ${WD[endDay.getDay()]} ${endDay.getDate()}.${endDay.getMonth() + 1}.`
         : `${WDL[dt.getDay()]} ${dt.getDate()}. ${MON[dt.getMonth()]} · ganztägig`
@@ -1393,7 +1401,7 @@ class HaCalCard extends HTMLElement {
     if (e.who) rows.push(['Wer', esc(e.who)]);
     if (e.description) rows.push(['Notiz', `<div class="note">${esc(e.description)}</div>`]);
     if (e.source) rows.push(['Kalender', esc(this._calName(e.source))]);
-    const canEdit = !e.merged && e.uid && this._canWrite(e.source, FEAT_UPDATE);
+    const canEdit = !e.merged && !e.timed && e.uid && this._canWrite(e.source, FEAT_UPDATE);
     const canDel = !e.merged && e.uid && this._canWrite(e.source, FEAT_DELETE);
     return `<div class="dlg" role="dialog" aria-modal="true"><div class="dtop"><div class="badge">${svg(e.group ? I.school : I.cal)}</div><div style="min-width:0"><div class="dt">${esc(title)}</div><div class="ds">${esc([e.who, when, rel].filter(Boolean).join(' · '))}</div></div><button class="x" data-act="close" aria-label="Schließen">✕</button></div>
       <div class="dbody">${rows.map(([k, v]) => `<div class="fr"><div class="k">${k}</div><div style="min-width:0">${v}</div></div>`).join('')}</div>
