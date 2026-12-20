@@ -195,16 +195,21 @@ function barKind(title) {
 }
 
 /** Mehrere Stunden eines Bereichs (z. B. Schulstunden) zu einem Block „8:00–14:00“ zusammenfassen. */
-function mergeDay(list) {
-  const timed = list.filter((e) => !e.allDay);
-  const all = list.filter((e) => e.allDay);
+function mergeDay(list, only) {
+  const pick = (e) => !e.allDay && (!Array.isArray(only) || only.includes(e.source));
+  const timed = list.filter(pick);
+  const all = list.filter((e) => !pick(e));
   if (timed.length < 2) return list;
   const start = Math.min(...timed.map((e) => e.start));
   const end = Math.max(...timed.map((e) => e.end));
   const titles = [];
   for (const e of timed) if (!titles.includes(e.title)) titles.push(e.title);
-  return [...all, { title: titles.join(' · '), start, end, allDay: false, merged: timed.length, parts: timed }];
+  const out = [...all, { title: titles.join(' · '), start, end, allDay: false, merged: timed.length, parts: timed }];
+  return out.sort((a, b) => (!!a.allDay === !!b.allDay ? a.start - b.start : a.allDay ? -1 : 1));
 }
+
+/** Wird dieser Termin mit merge (true oder Liste von Kalendern) in einen Block gefasst? */
+const mergeable = (e, merge) => !!merge && !e.allDay && (!Array.isArray(merge) || merge.includes(e.source));
 
 const pad = (n) => String(n).padStart(2, '0');
 const hm = (t) => {
@@ -1229,7 +1234,7 @@ class HaCalCard extends HTMLElement {
       const list = onDay(g.events, d);
       const all = list.filter(isAll);
       let timed = list.filter((e) => !all.includes(e));
-      if (g.merge && timed.length > 1) timed = mergeDay(timed).map((e) => (e.merged ? { ...e, who: g.name, source: '' } : e));
+      if (g.merge && timed.length > 1) timed = mergeDay(timed, g.merge).map((e) => (e.merged ? { ...e, who: g.name, source: '' } : e));
       for (const e of all) cols[pi].all.push({ ...e, title: `${g.name}: ${e.title}` });
       for (const e of timed) cols[pi].timed.push({ ...e, group: g.name });
     }
@@ -1264,7 +1269,7 @@ class HaCalCard extends HTMLElement {
     return groups.map((g) => ({
       g,
       // ungefiltert: auch ausgeblendeter Tagesablauf heißt „KiTa ist offen“
-      days: runDays(g.person, g.calendars.flatMap((id) => by[id] || []), rides, dayList, drivers),
+      days: runDays(g.person, (Array.isArray(g.runs) ? g.runs : g.calendars).flatMap((id) => by[id] || []), rides, dayList, drivers),
     }));
   }
 
@@ -1516,7 +1521,7 @@ class HaCalCard extends HTMLElement {
     const r = { title, sub: weekSummary(model, dayList, extra), nav: this._weekOff ? 'away' : 'on' };
     const lanes = [];
     if (c.family) lanes.push({ name: c.family.name, icon: c.family.icon, sub: c.family.sub || 'alle', events: model.family });
-    for (const g of model.groups) lanes.push({ name: g.name, icon: g.icon || g.name, sub: g.person || g.sub || '', events: g.events, merge: !!g.merge });
+    for (const g of model.groups) lanes.push({ name: g.name, icon: g.icon || g.name, sub: g.person || g.sub || '', events: g.events, merge: g.merge || false });
     for (const p of model.people) lanes.push({ name: p.name, icon: p.icon, sub: p.sub || '', events: p.events });
     if (!lanes.length) return { ...r, body: `<div class="card"><div class="msg">Noch keine Kalender eingetragen. Siehe README: family, groups und people.</div></div>` };
     const laneH = (BODY_H - 62) / lanes.length;
@@ -1538,7 +1543,7 @@ class HaCalCard extends HTMLElement {
         const top = over.length ? 6 + (Math.max(...over.map((x) => x.row)) + 1) * 28 : 6;
         const cap = Math.max(1, Math.floor((laneH - top - 6 + 4) / 26));
         let list = onDay(b.rest, d);
-        if (l.merge) list = mergeDay(list).map((x) => (x.merged ? { ...x, group: l.name, who: l.name } : x));
+        if (l.merge) list = mergeDay(list, l.merge).map((x) => (x.merged ? { ...x, group: l.name, who: l.name } : x));
         const shown = list.length > cap ? list.slice(0, cap - 1) : list;
         const items = shown.map((x) => `<button class="ev"${this._reg(x)}><b>${esc(timeLabel(x, d))}</b><span>${esc(x.title)}</span></button>`).join('');
         const more = list.length > cap ? `<button class="more" data-date="${d}">+${list.length - shown.length} weitere</button>` : '';
@@ -1565,7 +1570,7 @@ class HaCalCard extends HTMLElement {
     for (const g of model.groups) {
       const list = onDay(g.events, d);
       if (!list.length) continue;
-      const m = g.merge ? mergeDay(list) : list;
+      const m = g.merge ? mergeDay(list, g.merge) : list;
       const first = m.find((x) => !x.allDay) || m[0];
       parts.push(`${g.person ? g.person + ' ' : ''}${g.name}${first && !first.allDay ? ' ' + timeLabel(first, d, true) : first ? ': ' + first.title : ''}`);
     }
@@ -1656,7 +1661,7 @@ class HaCalCard extends HTMLElement {
     const code = (p) => String(p.code || p.name || '?').charAt(0).toUpperCase();
     const list = [
       ...model.family,
-      ...model.groups.flatMap((g) => (g.merge ? g.events.filter((e) => e.allDay) : g.events.map((e) => (e.allDay ? e : { ...e, title: `${g.name}: ${e.title}` })))),
+      ...model.groups.flatMap((g) => g.events.filter((e) => !mergeable(e, g.merge)).map((e) => (e.allDay ? e : { ...e, title: `${g.name}: ${e.title}` }))),
       ...model.people.flatMap((p) => p.events.map((e) => ({ ...e, title: e.shared ? e.title : `${code(p)}: ${e.title}` }))),
     ];
     // gleiche gemeinsame Termine nur einmal

@@ -22,8 +22,9 @@ cards:
       - name: Schule
         icon: school             # school | kita | family | work | sport oder ein MDI-Pfad
         person: Mia              # in der Personen-Ansicht in Mias Spalte
-        calendars: [calendar.schule]
-        merge: true              # Schulstunden eines Tages als ein Block „8:00–14:00“
+        calendars: [calendar.schule, calendar.schultermine]
+        merge: [calendar.schule] # nur die Schulstunden eines Tages als ein Block „8:00–14:00“ (true = alle)
+        runs: [calendar.schule]  # Bringen & Abholen nur nach dem Stundenplan (false = ausblenden)
       - name: KiTa
         icon: kita
         person: Leo

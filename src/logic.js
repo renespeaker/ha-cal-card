@@ -193,16 +193,21 @@ export function barKind(title) {
 }
 
 /** Mehrere Stunden eines Bereichs (z. B. Schulstunden) zu einem Block „8:00–14:00“ zusammenfassen. */
-export function mergeDay(list) {
-  const timed = list.filter((e) => !e.allDay);
-  const all = list.filter((e) => e.allDay);
+export function mergeDay(list, only) {
+  const pick = (e) => !e.allDay && (!Array.isArray(only) || only.includes(e.source));
+  const timed = list.filter(pick);
+  const all = list.filter((e) => !pick(e));
   if (timed.length < 2) return list;
   const start = Math.min(...timed.map((e) => e.start));
   const end = Math.max(...timed.map((e) => e.end));
   const titles = [];
   for (const e of timed) if (!titles.includes(e.title)) titles.push(e.title);
-  return [...all, { title: titles.join(' · '), start, end, allDay: false, merged: timed.length, parts: timed }];
+  const out = [...all, { title: titles.join(' · '), start, end, allDay: false, merged: timed.length, parts: timed }];
+  return out.sort((a, b) => (!!a.allDay === !!b.allDay ? a.start - b.start : a.allDay ? -1 : 1));
 }
+
+/** Wird dieser Termin mit merge (true oder Liste von Kalendern) in einen Block gefasst? */
+export const mergeable = (e, merge) => !!merge && !e.allDay && (!Array.isArray(merge) || merge.includes(e.source));
 
 export const pad = (n) => String(n).padStart(2, '0');
 export const hm = (t) => {

@@ -75,7 +75,7 @@ Die Karte braucht eine Ansicht vom Typ **Panel (eine Karte)**. Ein vollständige
 |---|---|
 | `family.calendars` | gemeinsame Kalender; Termine mit Kürzel gehen an die Personen |
 | `family.tasks` | `todo.*`-Liste der Familie |
-| `groups[]` | Bereiche als eigene Zeile: `name`, `icon`, `calendars`, `person` (Spalte in der Tag-Ansicht, Zeile bei Bringen & Abholen), `hide`, `merge`, `runs` |
+| `groups[]` | Bereiche als eigene Zeile: `name`, `icon`, `calendars`, `person` (Spalte in der Tag-Ansicht, Zeile bei Bringen & Abholen), `hide`, `merge` (`true` oder Liste von Kalendern, deren Termine zu einem Block werden), `runs` (`false` oder Liste der Kalender für Bringen & Abholen) |
 | `people[]` | Personen: `name`, `code` (Kürzel), `calendars`, `entity` (person.*), `tasks` (todo.*), `driver` (fährt Kinder), `hide` |
 | `weather` | Wetter-Entität für Tageskopf und Regenhinweis |
 | `waste_calendars`, `holiday_calendars` | Tonne bzw. Feiertag im Tageskopf |

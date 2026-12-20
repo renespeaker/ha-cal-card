@@ -185,3 +185,20 @@ test('Aufgaben-Gruppen und Monatsraster', () => {
   assert.equal(clockMin('16:30', 0), 990);
   assert.equal(clockMin('25:00', 7), 7);
 });
+
+test('mergeDay: nur Termine aus den genannten Kalendern', async () => {
+  const { mergeDay, mergeable } = await import('../src/logic.js');
+  const t = (h) => new Date(2026, 11, 21, h).getTime();
+  const list = [
+    { title: 'Mathe', start: t(8), end: t(9), source: 'calendar.unterricht' },
+    { title: 'Deutsch', start: t(9), end: t(10), source: 'calendar.unterricht' },
+    { title: 'Elternabend', start: t(19), end: t(20), source: 'calendar.termine' },
+  ];
+  const m = mergeDay(list, ['calendar.unterricht']);
+  assert.equal(m.length, 2);
+  assert.equal(m[0].merged, 2);
+  assert.equal(m[1].title, 'Elternabend');
+  assert.equal(mergeDay(list, true).length, 1);
+  assert.equal(mergeable(list[2], ['calendar.unterricht']), false);
+  assert.equal(mergeable(list[2], true), true);
+});
