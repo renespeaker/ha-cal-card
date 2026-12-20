@@ -69,7 +69,7 @@ let uid = 0;
 for (const list of Object.values(cals)) for (const e of list) e.uid = `u${++uid}`;
 const day = (n) => D(n).date;
 const todos = {
-  'todo.anna': [{ uid: 'a1', summary: 'Geschenke einpacken', status: 'needs_action', due: day(0) }, { uid: 'a2', summary: 'Steuerunterlagen sortieren', status: 'needs_action', due: day(-2) }, { uid: 'a3', summary: 'Fotobuch bestellen', status: 'needs_action' }],
+  'todo.anna': [{ uid: 'a1', summary: 'Geschenke einpacken', status: 'needs_action', due: day(0) }, { uid: 'a2', summary: 'Steuerunterlagen sortieren', status: 'needs_action', due: day(-2) }, { uid: 'a3', summary: 'Fotobuch bestellen', status: 'needs_action' }, { uid: 'a4', summary: 'Sommerfest-Fotos sortieren', status: 'needs_action', due: day(-60) }, { uid: 'a5', summary: 'Laternen basteln', status: 'needs_action', due: day(-45) }],
   'todo.ben': [{ uid: 'b1', summary: 'Winterreifen prüfen', status: 'needs_action', due: day(2) }, { uid: 'b2', summary: 'Lampe im Flur tauschen', status: 'needs_action' }],
   'todo.familie': [{ uid: 'f1', summary: 'Weihnachtskarten schreiben', status: 'needs_action', due: day(1) }, { uid: 'f2', summary: 'Plätzchen backen', status: 'needs_action', due: day(3) }],
   'todo.einkauf': ['Milch', 'Butter', 'Mehl', 'Äpfel', 'Kerzen'].map((x, i) => ({ uid: `e${i}`, summary: x, status: 'needs_action' })),
