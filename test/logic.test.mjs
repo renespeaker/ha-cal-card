@@ -202,3 +202,21 @@ test('mergeDay: nur Termine aus den genannten Kalendern', async () => {
   assert.equal(mergeable(list[2], ['calendar.unterricht']), false);
   assert.equal(mergeable(list[2], true), true);
 });
+
+test('normEvent: zeitliche Termine ab 24 Stunden laufen als Band', async () => {
+  const { runDays, schoolDays } = await import('../src/logic.js');
+  const e = ev('Besuch', '2026-12-20T14:00:00+01:00', '2026-12-23T12:00:00+01:00');
+  assert.equal(e.allDay, true);
+  assert.equal(e.timed, true);
+  const b = bars([e], days(new Date(2026, 11, 20).getTime(), 7));
+  assert.equal(b.bars.length, 1);
+  assert.equal(b.bars[0].to, 3);
+  assert.equal(ev('Nacht', '2026-12-20T22:00:00+01:00', '2026-12-21T06:00:00+01:00').allDay, false);
+  // Öffnungszeiten 6–18 zählen nicht, wenn es kürzere Termine gibt
+  const mo = new Date(2026, 11, 21).getTime();
+  const kita = [ev('Öffnungszeit', '2026-12-21T06:00:00+01:00', '2026-12-21T18:00:00+01:00'), ev('Turnen', '2026-12-21T09:00:00+01:00', '2026-12-21T10:00:00+01:00')];
+  const r = runDays('Leo', kita, [], schoolDays(mo, 1), []);
+  assert.equal(new Date(r[0].bring.time).getHours(), 9);
+  const only = runDays('Leo', [kita[0]], [], schoolDays(mo, 1), []);
+  assert.equal(new Date(only[0].bring.time).getHours(), 6);
+});

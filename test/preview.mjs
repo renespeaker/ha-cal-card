@@ -19,7 +19,7 @@ const D = (day, hm) => {
 const ev = (summary, day, from, to, day2) => ({ summary, start: D(day, from), end: from ? D(day2 ?? day, to) : D((day2 ?? day) + 1) });
 const cals = {
   'calendar.familie': [
-    ev('Oma und Opa zu Besuch', -1, null, null, 6),
+    ev('Oma und Opa zu Besuch', -1, '14:00', '18:00', 6),
     { ...ev('Zahnarzt', 0, '16:30', '17:00'), location: 'Praxis am Markt', description: 'Mitnehmen: Versichertenkarte' },
     ev('A: Paket abholen', 0, '9:00', '10:00'),
     ev('M: Hausaufgaben-Check', 0, '18:45', '19:00'),

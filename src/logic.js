@@ -44,11 +44,14 @@ export function normEvent(raw, source) {
   if (!Number.isFinite(start)) return null;
   if (!Number.isFinite(end) || end < start) end = start;
   if (allDay && end <= start) end = addDays(start, 1);
+  // Zeitliche Termine über einen ganzen Tag und mehr („Besuch ab So 14:00 bis Mi“) laufen wie ganztägige als Band.
+  const long = !allDay && end - start >= DAY;
   return {
     title: String(raw.summary || raw.message || '').trim() || 'Termin',
     start,
     end,
-    allDay,
+    allDay: allDay || long,
+    timed: long,
     location: raw.location || '',
     description: raw.description || '',
     source: source || '',
@@ -427,7 +430,10 @@ export function runDays(child, school, rides, dayList, drivers) {
   return dayList.map((d) => {
     const end = addDays(d, 1);
     const on = (e) => e.start < end && e.end > d;
-    const lessons = school.filter((e) => !e.allDay && on(e)).sort((a, b) => a.start - b.start);
+    const timed = school.filter((e) => !e.allDay && on(e)).sort((a, b) => a.start - b.start);
+    // Öffnungszeiten (z. B. KiTa 6–18 Uhr) sagen nichts über Bringen und Abholen, solange es kürzere Termine gibt
+    const short = timed.filter((e) => e.end - e.start < 10 * 3600000);
+    const lessons = short.length ? short : timed;
     if (!lessons.length) {
       const all = school.find((e) => e.allDay && on(e));
       return { date: d, off: all ? shortTitle(all.title) : 'frei' };
