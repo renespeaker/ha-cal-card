@@ -556,7 +556,7 @@ function monthGrid(year, month) {
 }
 
 
-const VERSION = '0.2.3';
+const VERSION = '0.2.4';
 const DESIGN_W = 1280;
 const DESIGN_H = 1024;
 const MIN = 60000;
@@ -686,6 +686,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .lab small{display:block;font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .av{width:30px;height:30px;border-radius:50%;background:var(--inner);display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--muted);flex:none}
 .av .ic{width:17px;height:17px}
+.av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 .cell{border-bottom:1px solid var(--line);border-left:1px solid var(--line);padding:6px;display:flex;flex-direction:column;gap:4px;min-height:0;min-width:0;overflow:hidden}
 .last{border-bottom:0}
 .ev{background:var(--inner);border-radius:7px;padding:4px 7px;font-size:12.5px;line-height:1.25;display:flex;gap:6px;align-items:baseline;white-space:nowrap;min-width:0;flex:none;width:100%}
@@ -712,12 +713,13 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .hrs div{position:absolute;right:8px;font-size:11.5px;color:var(--muted);font-weight:600;transform:translateY(-50%)}
 .pc{border-left:1px solid var(--line);position:relative;background-image:repeating-linear-gradient(to bottom,transparent 0 calc(var(--px) - 1px),var(--line) calc(var(--px) - 1px) var(--px));background-position:0 var(--off)}
 .blk{position:absolute;border-radius:8px;background:var(--inner);padding:5px 9px;overflow:hidden;border-left:4px solid var(--border);z-index:2;box-shadow:0 0 0 1px var(--card)}
-.blk b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.blk small{display:block;font-size:12px;color:var(--muted);font-weight:600;line-height:1.35}
-.blk .t{font-size:11.5px;color:var(--muted);font-weight:700;white-space:nowrap}
+.blk b{display:block;font-size:14.5px;font-weight:600;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.blk small{white-space:pre-line;display:block;font-size:12.5px;color:var(--muted);font-weight:500;line-height:1.35;margin-top:2px}
+.blk .t{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap}
 .blk.one{display:flex;gap:6px;align-items:baseline;white-space:nowrap}
-.blk.one b{display:inline;font-size:13px}
-.blk.grp{border-left-color:var(--text)}
+.blk.one b{display:block;font-size:13.5px;-webkit-line-clamp:1;flex:0 1 auto;min-width:0;white-space:nowrap;text-overflow:ellipsis}
+.blk.one .t{flex:none}
+.blk.sch{border-left-color:var(--text)}
 .blk.fam{background:color-mix(in srgb,var(--muted) 14%,var(--card));border-left-color:var(--muted);z-index:1}
 .nowl{position:absolute;left:58px;right:0;height:0;border-top:2px solid var(--bad);z-index:5;pointer-events:none}
 .nowl::before{content:"";position:absolute;left:-5px;top:-6px;width:10px;height:10px;border-radius:50%;background:var(--bad)}
@@ -796,11 +798,19 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .dn .wx{margin-left:auto}
 .mb{z-index:2;margin:1px 4px;border-radius:7px;display:flex;align-items:center;padding:0 9px;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;background:color-mix(in srgb,var(--muted) 16%,transparent);min-width:0}
 .mb span{overflow:hidden;text-overflow:ellipsis}
+.ev[data-k]{background:color-mix(in srgb,var(--c) 20%,var(--card));box-shadow:inset 3px 0 0 var(--c)}
+.blk[data-k]:not(.fam){background:color-mix(in srgb,var(--c) 20%,var(--card))}
+.blk[data-k]:not(.fam){border-left-color:var(--c)}
+.lab[data-k] .av,.ph[data-k] .av,.pcard[data-k] .av,.tc[data-k] .av{box-shadow:0 0 0 3px var(--c)}
+.lane[data-k]:not(.hl){background:color-mix(in srgb,var(--c) 5%,transparent)}
 .mb small{font-weight:600;opacity:.7;margin-left:6px}
 .mb.good{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}
 .mb.warn{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
 .mb.cont{border-top-left-radius:0;border-bottom-left-radius:0;margin-left:0}
 .mb.goes{border-top-right-radius:0;border-bottom-right-radius:0;margin-right:0}
+.ev.wk2{white-space:normal;display:block}
+.ev.wk2 span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;hyphens:auto;line-height:1.25}
+.ev.wk2 b{margin-right:3px}
 .dev{z-index:1;padding:2px 5px;display:flex;flex-direction:column;gap:2px;min-height:0;overflow:hidden}
 .dev .ev{padding:2px 6px;font-size:11.5px}
 .dsel{grid-row:1/-1;z-index:0}
@@ -832,6 +842,17 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .ov[hidden]{display:none}
 .dlg{width:860px;max-height:960px;overflow:hidden;background:var(--card);border-radius:16px;padding:24px 28px;box-shadow:0 20px 60px rgba(0,0,0,.35),inset 0 0 0 3px color-mix(in srgb,var(--accent) 70%,transparent);color:var(--text)}
 .dlg.small{width:640px}
+.ov.kb{place-items:start center;padding-top:16px}
+.ov.kb .dlg{max-height:640px;overflow:auto}
+.kbd{position:absolute;z-index:60;left:0;right:0;bottom:0;background:var(--card);border-top:3px solid color-mix(in srgb,var(--accent) 70%,transparent);padding:12px 16px 14px;display:grid;gap:8px;box-shadow:0 -12px 40px rgba(0,0,0,.3);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.kbd[hidden]{display:none}
+.kr{display:flex;gap:8px;justify-content:center}
+.kbd button{height:64px;flex:1 1 0;max-width:96px;border-radius:10px;background:var(--inner);font-size:24px;font-weight:600;color:var(--text);display:grid;place-items:center;text-align:center}
+.kbd button:active{background:color-mix(in srgb,var(--accent) 45%,var(--inner))}
+.kbd button.w{max-width:150px;font-size:17px;font-weight:700;flex-grow:1.6}
+.kbd button.on{background:var(--text);color:var(--card)}
+.kbd button.sp2{max-width:560px;flex-grow:6}
+.kbd button.ok{background:var(--accent);color:#16202A}
 .dtop{display:flex;gap:18px;align-items:flex-start}
 .dtop .badge{width:56px;height:56px}
 .dtop .badge .ic{width:32px;height:32px}
@@ -871,11 +892,19 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 `;
 
 const ICONS = { school: I.school, schule: I.school, kita: I.kita, kindergarten: I.kita, family: I.family, familie: I.family, work: I.work, arbeit: I.work, sport: I.sport };
-const avatar = (icon, name) => {
+const avatar = (icon, name, pic) => {
+  if (pic) return `<div class="av"><img src="${esc(pic)}" alt=""></div>`;
   const p = icon && (ICONS[String(icon).toLowerCase()] || (/^M[\d.\s]/.test(icon) ? icon : null));
   return `<div class="av">${p ? svg(p) : esc(String(name || '?').charAt(0).toUpperCase())}</div>`;
 };
-const initial = (name) => `<span class="av">${esc(String(name || '?').charAt(0).toUpperCase())}</span>`;
+const initial = (name, pic) => `<span class="av">${pic ? `<img src="${esc(pic)}" alt="">` : esc(String(name || '?').charAt(0).toUpperCase())}</span>`;
+
+/**
+ * Kalenderfarben: zarte Töne, die keine Statusfarbe sind (Blau = Regen, Grün/Gelb/Rot = Status,
+ * Orange = Bewegung, Violett = Klingel). Familie grau, dann Bereiche, dann Personen.
+ */
+const PALETTE = ['#5E9FA6', '#C2789A', '#8A8FD6', '#B5915E', '#6FA38C', '#C98572', '#7E97B8', '#A58CC0'];
+const FAMILY_COLOR = '#8C939C';
 
 const FEAT_CREATE = 1;
 const FEAT_DELETE = 2;
@@ -899,6 +928,14 @@ class HaCalCard extends HTMLElement {
     if (c.view === 'people') c.view = 'day';
     this._config = c;
     this._rules = { travel: parseRules(c.travel_times), bring: parseRules(c.bring_items) };
+    // Farbe je Kalender-Zeile: eigene color oder aus der Palette; colors: false schaltet ab
+    const names = [...c.groups, ...c.people];
+    this._colors = new Map();
+    if (c.colors !== false) {
+      if (c.family) this._colors.set(c.family.name, c.family.color || FAMILY_COLOR);
+      names.forEach((x, i) => this._colors.set(x.name, x.color || PALETTE[i % PALETTE.length]));
+    }
+    this._ckeys = [...this._colors.keys()];
     this._home();
     this._dlg = null;
     this._teardown();
@@ -972,10 +1009,18 @@ class HaCalCard extends HTMLElement {
     const c = this._config;
     if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
     this.style.height = String(c.height || 'calc(100vh - var(--header-height, 56px))');
-    this.shadowRoot.innerHTML = `<style>${STYLE}</style><div class="stage" lang="de"><div class="card head" id="head"></div><div class="body" id="body"></div><div class="ov" id="ov" hidden></div></div>`;
+    const kcss = this._ckeys.map((n, k) => `[data-k="${k}"]{--c:${this._colors.get(n)}}`).join('');
+    this.shadowRoot.innerHTML = `<style>${STYLE}${kcss}</style><div class="stage" lang="de"><div class="card head" id="head"></div><div class="body" id="body"></div><div class="ov" id="ov" hidden></div><div class="kbd" id="kbd" hidden></div></div>`;
     const root = this.shadowRoot;
-    this._el = { stage: root.querySelector('.stage'), head: root.getElementById('head'), body: root.getElementById('body'), ov: root.getElementById('ov') };
+    this._el = { stage: root.querySelector('.stage'), head: root.getElementById('head'), body: root.getElementById('body'), ov: root.getElementById('ov'), kbd: root.getElementById('kbd') };
     root.addEventListener('click', (ev) => this._onClick(ev));
+    root.addEventListener('pointerdown', (ev) => {
+      this._touch = ev.pointerType === 'touch' || ev.pointerType === 'pen';
+      const t = ev.target;
+      if (t && t.tagName === 'INPUT' && root.activeElement === t && !this._kbIn) setTimeout(() => this._kbFocus(t), 0);
+    }, true);
+    root.addEventListener('focusin', (ev) => this._kbFocus(ev.target));
+    this._el.kbd.addEventListener('pointerdown', (ev) => this._kbPress(ev));
     this._byCal = this._byCal || {};
     this._todos = this._todos || {};
     this._done = this._done || [];
@@ -1232,7 +1277,8 @@ class HaCalCard extends HTMLElement {
     if (!e || e.private) return '';
     const id = `e${this._evs.size}`;
     this._evs.set(id, e);
-    return ` data-ev="${id}"`;
+    const k = this._ckeys.indexOf(e.who);
+    return ` data-ev="${id}"${k >= 0 ? ` data-k="${k}"` : ''}`;
   }
 
   /** Pro Person: ganztägige und zeitliche Termine an Tag d, Bereiche (Schule, KiTa) eingerechnet. */
@@ -1382,6 +1428,14 @@ class HaCalCard extends HTMLElement {
     return { title: `${WDL[dt.getDay()]} ${dt.getDate()}. ${MON[dt.getMonth()]} · ${hm(now)}`, sub: sub.join(' · ') || 'Alles ruhig', body };
   }
 
+  /** Bild der Person: picture aus der Konfiguration oder das Bild der person-Entität. */
+  _pic(p) {
+    if (!p || p.picture === false) return '';
+    if (typeof p.picture === 'string') return p.picture;
+    const s = p.entity && this._hass && this._hass.states[p.entity];
+    return (s && s.attributes && s.attributes.entity_picture) || '';
+  }
+
   /** In der eigenen Spalte ist „KiTa: …“ doppelt: Bereichsname vorne weglassen. */
   _short(e, p) {
     const g = this._config.groups.find((x) => x.person === p.name && e.title.startsWith(`${x.name}: `));
@@ -1395,7 +1449,7 @@ class HaCalCard extends HTMLElement {
     const cur = col.timed.find((e) => e.start <= now && e.end > now);
     const next = col.timed.find((e) => e.start > now) || colT.timed[0];
     const allToday = col.all.map((e) => this._short(e, p));
-    let h = `<div class="card pcard"><div class="top">${avatar(p.icon, p.name)}<div style="min-width:0"><div class="nm">${esc(p.name)}</div><div class="st">${esc(st || p.sub || '')}</div></div></div>`;
+    let h = `<div class="card pcard" data-k="${this._ckeys.indexOf(p.name)}"><div class="top">${avatar(p.icon, p.name, this._pic(p))}<div style="min-width:0"><div class="nm">${esc(p.name)}</div><div class="st">${esc(st || p.sub || '')}</div></div></div>`;
     if (allToday.length) h += `<div class="st" style="font-weight:600;white-space:normal">${esc(allToday.slice(0, 2).join(' · '))}</div>`;
     if (cur) {
       const pct = Math.max(0, Math.min(100, ((now - cur.start) / Math.max(1, cur.end - cur.start)) * 100));
@@ -1441,7 +1495,7 @@ class HaCalCard extends HTMLElement {
     const cols = `150px repeat(${dayList.length},minmax(0,1fr))`;
     let h = `<div class="card runs" style="grid-column:1 / ${n + 1};grid-row:2"><h2>Bringen &amp; Abholen</h2><div class="bh" style="grid-template-columns:${cols}"><div class="hd"></div>`;
     h += dayList.map((x) => `<div class="hd${x === d ? ' hl' : ''}">${WD[new Date(x).getDay()]}${x === d ? ' · heute' : ` ${new Date(x).getDate()}.`}</div>`).join('');
-    const who = (leg, past) => (leg.planned ? (leg.driver ? `<span class="who2">${initial(leg.driver)}${esc(leg.driver)}</span>` : '<span class="who2 q">? wer fährt</span>') : past ? '' : '<span class="who2 q">? fehlt</span>');
+    const who = (leg, past) => (leg.planned ? (leg.driver ? `<span class="who2">${initial(leg.driver, this._pic(this._config.people.find((x) => x.name === leg.driver)))}${esc(leg.driver)}</span>` : '<span class="who2 q">? wer fährt</span>') : past ? '' : '<span class="who2 q">? fehlt</span>');
     for (const r of runs) {
       for (const k of ['bring', 'pickup']) {
         const any = r.days.find((x) => x[k]);
@@ -1550,7 +1604,7 @@ class HaCalCard extends HTMLElement {
     const lanes = [];
     if (c.family) lanes.push({ name: c.family.name, icon: c.family.icon, sub: c.family.sub || 'alle', events: model.family });
     for (const g of model.groups) lanes.push({ name: g.name, icon: g.icon || g.name, sub: g.person || g.sub || '', events: g.events, merge: g.merge || false });
-    for (const p of model.people) lanes.push({ name: p.name, icon: p.icon, sub: p.sub || '', events: p.events });
+    for (const p of model.people) lanes.push({ name: p.name, icon: p.icon, pic: this._pic(c.people.find((x) => x.name === p.name)), sub: p.sub || '', events: p.events });
     if (!lanes.length) return { ...r, body: `<div class="card"><div class="msg">Noch keine Kalender eingetragen. Siehe README: family, groups und people.</div></div>` };
     const laneH = (BODY_H - 62) / lanes.length;
     let html = `<div class="card wk num" style="--n:${n};grid-template-rows:62px repeat(${lanes.length},minmax(0,1fr))"><div class="corner" style="grid-column:1;grid-row:1"></div>`;
@@ -1565,17 +1619,29 @@ class HaCalCard extends HTMLElement {
       const row = ri + 2;
       const last = ri === lanes.length - 1 ? ' last' : '';
       const b = bars(l.events, dayList);
-      html += `<div class="lab${last}" style="grid-column:1;grid-row:${row}">${avatar(l.icon, l.name)}<div>${esc(l.name)}${l.sub ? `<small>${esc(l.sub)}</small>` : ''}</div></div>`;
+      const k = this._ckeys.indexOf(l.name);
+      html += `<div class="lab${last}"${k >= 0 ? ` data-k="${k}"` : ''} style="grid-column:1;grid-row:${row}">${avatar(l.icon, l.name, l.pic)}<div>${esc(l.name)}${l.sub ? `<small>${esc(l.sub)}</small>` : ''}</div></div>`;
       dayList.forEach((d, i) => {
         const over = b.bars.filter((x) => x.from <= i && x.to >= i);
         const top = over.length ? 6 + (Math.max(...over.map((x) => x.row)) + 1) * 28 : 6;
-        const cap = Math.max(1, Math.floor((laneH - top - 6 + 4) / 26));
         let list = onDay(b.rest, d);
         if (l.merge) list = mergeDay(list, l.merge).map((x) => (x.merged ? { ...x, group: l.name, who: l.name } : x));
-        const shown = list.length > cap ? list.slice(0, cap - 1) : list;
-        const items = shown.map((x) => `<button class="ev"${this._reg(x)}><b>${esc(timeLabel(x, d))}</b><span>${esc(x.title)}</span></button>`).join('');
-        const more = list.length > cap ? `<button class="more" data-date="${d}">+${list.length - shown.length} weitere</button>` : '';
-        html += `<div class="cell${d === today ? ' hl' : ''}${last}" style="grid-column:${i + 2};grid-row:${row};padding-top:${top}px">${items}${more}</div>`;
+        // Titel dürfen zweizeilig werden: grob schätzen, wie viele Kärtchen in die Zelle passen
+        const room = laneH - top - 6;
+        const colW = (DESIGN_W - 140) / n - 26;
+        const hOf = (x) => ((timeLabel(x, d).length + x.title.length) * 6.3 + 8 > colW ? 39 : 24);
+        const shown = [];
+        let used = 0;
+        for (const x of list) {
+          const hh = hOf(x) + 4;
+          const left = list.length - shown.length - 1;
+          if (used + hh + (left ? 18 : 0) > room && shown.length) break;
+          shown.push(x);
+          used += hh;
+        }
+        const items = shown.map((x) => `<button class="ev wk2"${this._reg(x)}><span><b>${esc(timeLabel(x, d))}</b> ${esc(x.title)}</span></button>`).join('');
+        const more = list.length > shown.length ? `<button class="more" data-date="${d}">+${list.length - shown.length} weitere</button>` : '';
+        html += `<div class="cell${d === today ? ' hl' : ''}${last}${k >= 0 ? ' lane' : ''}"${k >= 0 ? ` data-k="${k}"` : ''} style="grid-column:${i + 2};grid-row:${row};padding-top:${top}px">${items}${more}</div>`;
       });
       for (const x of b.bars) {
         const until = x.endsLater ? `<small>bis ${WD[new Date(x.until - 1).getDay()]} ${new Date(x.until - 1).getDate()}.</small>` : '';
@@ -1599,7 +1665,7 @@ class HaCalCard extends HTMLElement {
       const list = onDay(g.events, d);
       if (!list.length) continue;
       const m = g.merge ? mergeDay(list, g.merge) : list;
-      const first = m.find((x) => !x.allDay) || m[0];
+      const first = m.find((x) => x.merged) || m.find((x) => !x.allDay) || m[0];
       parts.push(`${g.person ? g.person + ' ' : ''}${g.name}${first && !first.allDay ? ' ' + timeLabel(first, d, true) : first ? ': ' + first.title : ''}`);
     }
     for (const x of onDay(model.family, d).filter((y) => !y.allDay).slice(0, 2)) parts.push(`${hm(x.start)} ${x.title}`);
@@ -1632,7 +1698,7 @@ class HaCalCard extends HTMLElement {
       const st = col.p.entity && d === today ? personStatus(this._hass.states[col.p.entity]) : '';
       const cur = d === today ? col.timed.find((e) => e.start <= now && e.end > now) : null;
       const sub = cur ? `jetzt ${cur.merged ? cur.group : cur.title} bis ${hm(cur.end)}` : st || col.p.sub || '';
-      html += `<div class="ph">${avatar(col.p.icon, col.p.name)}<div style="min-width:0"><b>${esc(col.p.name)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div></div>`;
+      html += `<div class="ph" data-k="${this._ckeys.indexOf(col.p.name)}">${avatar(col.p.icon, col.p.name, this._pic(col.p))}<div style="min-width:0"><b>${esc(col.p.name)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div></div>`;
     }
     html += `<div class="adl">ganzt.</div>`;
     cols.forEach((col, i) => {
@@ -1651,16 +1717,20 @@ class HaCalCard extends HTMLElement {
       for (const e of placed) {
         const top = y(e.start);
         const hgt = Math.max(y(e.end) - top, 24);
-        const w = 100 / e.cols;
-        const pos = `top:${top}px;height:${hgt - 2}px;left:calc(${e.col * w}% + 6px);width:calc(${w}% - 12px)`;
+        // Teilt sich der Schulblock die Zeit mit einem anderen Termin, bekommt er 60 % der Breite
+        const mate = e.cols === 2 && placed.find((x) => x !== e && x.cols === 2 && x.start < e.end && x.end > e.start);
+        const wide = mate && (e.merged ? 1 : mate.merged ? -1 : 0);
+        const w = wide === 1 ? 60 : wide === -1 ? 40 : 100 / e.cols;
+        const l = wide === -1 ? 60 : wide === 1 ? 0 : e.col * w;
+        const pos = `top:${top}px;height:${hgt - 2}px;left:calc(${l}% + 6px);width:calc(${w}% - 12px)`;
         const t = timeLabel(e, d, true);
-        const sub = e.merged ? e.parts.map((x) => `${hm(x.start)} ${x.title}`).join(' · ') : e.location || '';
+        const sub = e.merged ? e.parts.map((x) => `${hm(x.start)} ${x.title}`).join('\n') : e.location || '';
         const title = e.merged ? e.group : e.title;
         const src = col.timed.find((x) => x.start === e.start && x.title === e.title && x.end === e.end) || e;
         inner +=
           hgt >= 46
-            ? `<button class="blk${e.group ? ' grp' : ''}"${this._reg(src)} style="${pos}"><span class="t">${esc(t)}${e.group && !e.merged ? ' · ' + esc(e.group) : ''}</span><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</button>`
-            : `<button class="blk one${e.group ? ' grp' : ''}"${this._reg(src)} style="${pos}"><b>${esc(title)}</b><span class="t">${esc(t)}</span></button>`;
+            ? `<button class="blk${e.group ? ' sch' : ''}"${this._reg(src)} style="${pos}">${hgt >= 72 ? `<span class="t">${esc(t)}${e.group && !e.merged ? ' · ' + esc(e.group) : ''}</span><b>${esc(title)}</b>` : `<b style="-webkit-line-clamp:${Math.max(1, Math.floor((hgt - 8) / 18))}"><span class="t">${esc(t.split('–')[0])}</span> ${esc(title)}</b>`}${sub && hgt >= 70 ? `<small>${esc(sub)}</small>` : ''}</button>`
+            : `<button class="blk one${e.group ? ' sch' : ''}"${this._reg(src)} style="${pos}"><span class="t">${esc(t.split('–')[0])}</span><b>${esc(title)}</b></button>`;
       }
       if (!col.timed.length && !col.all.length) inner += `<div class="free">keine Termine</div>`;
       html += `<div class="pc" data-new="${i}">${inner}</div>`;
@@ -1741,7 +1811,7 @@ class HaCalCard extends HTMLElement {
 
   // ---------- Aufgaben ----------
 
-  _taskCol(entity, name, icon, now, big) {
+  _taskCol(entity, name, icon, now, big, pic) {
     const items = this._todos[entity] || [];
     const g = taskGroups(items, now);
     const open = g.over.length + g.today.length + g.soon.length + g.none.length;
@@ -1776,7 +1846,7 @@ class HaCalCard extends HTMLElement {
     sec('Ohne Datum', g.none);
     if (!open && !done.length) list = '<div class="empty">Nichts offen.</div>';
     const st = recent.length ? `${recent.length} überfällig${old.length ? ` · ${old.length} älter` : ''}` : old.length ? `${old.length} länger überfällig` : g.today.length ? `${g.today.length} für heute` : open ? `${open} offen` : 'alles erledigt';
-    return `<div class="card tc"${big ? ' style="flex:1"' : ''}><div class="top">${avatar(icon, name)}<div style="min-width:0"><div class="nm">${esc(name)}</div><div class="st">${esc(st)}</div></div><div class="cntb">${open}</div></div><div class="tlist">${list}</div><button class="addb" data-addtask="${esc(entity)}"><b>＋</b>Aufgabe</button></div>`;
+    return `<div class="card tc" data-k="${this._ckeys.indexOf(name)}"${big ? ' style="flex:1"' : ''}><div class="top">${avatar(icon, name, pic)}<div style="min-width:0"><div class="nm">${esc(name)}</div><div class="st">${esc(st)}</div></div><div class="cntb">${open}</div></div><div class="tlist">${list}</div><button class="addb" data-addtask="${esc(entity)}"><b>＋</b>Aufgabe</button></div>`;
   }
 
   _tasks(now) {
@@ -1797,7 +1867,7 @@ class HaCalCard extends HTMLElement {
     const sub = [`${open} offen`, over ? `${over} überfällig` : '', td ? `${td} heute fällig` : ''].filter(Boolean).join(' · ');
     const side = fam || shop;
     let html = `<div class="tcols" style="grid-template-columns:repeat(${Math.max(1, ppl.length)},minmax(0,1fr))${side ? ' 330px' : ''}">`;
-    html += ppl.map((p) => this._taskCol(p.tasks, p.name, p.icon, now)).join('');
+    html += ppl.map((p) => this._taskCol(p.tasks, p.name, p.icon, now, false, this._pic(p))).join('');
     if (!ppl.length) html += `<div class="card"><div class="msg">Keine Aufgabenlisten bei den Personen eingetragen (people[].tasks).</div></div>`;
     if (side) {
       html += '<div class="side">';
@@ -1881,6 +1951,96 @@ class HaCalCard extends HTMLElement {
     return t.find((x) => x.cal === e.source && !x.prefix) || { key: 'src', label: this._calName(e.source), cal: e.source, prefix: codes.length ? `${codes.join(', ')}: ` : '' };
   }
 
+  /** Bildschirmtastatur: an für Touch (keyboard: auto), immer (true) oder nie (false). */
+  _kbWanted() {
+    const m = this._config.keyboard;
+    if (m === false || m === 'off') return false;
+    if (m === true || m === 'on') return true;
+    const coarse = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+    return !!(this._touch || coarse);
+  }
+
+  _kbFocus(el) {
+    if (!el || el.tagName !== 'INPUT' || !this._el || !this._el.ov.contains(el)) return;
+    if (['date', 'time', 'checkbox', 'radio'].includes(el.type)) return this._kbHide();
+    if (!this._kbWanted()) return;
+    this._kbIn = el;
+    el.setAttribute('inputmode', 'none');
+    this._el.ov.classList.add('kb');
+    this._kbDraw();
+    setTimeout(() => el.scrollIntoView && el.scrollIntoView({ block: 'nearest' }), 20);
+  }
+
+  _kbHide() {
+    this._kbIn = null;
+    if (!this._el || !this._el.kbd) return;
+    this._el.kbd.hidden = true;
+    this._el.ov.classList.remove('kb');
+  }
+
+  _kbDraw() {
+    const kbd = this._el.kbd;
+    const shift = !!this._kbShift;
+    const rows = this._kbNum
+      ? [['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'], ['-', '/', ':', ';', '(', ')', '€', '&', '@', '"'], ['.', ',', '?', '!', "'", '+', '=', '%', '#']]
+      : [['q', 'w', 'e', 'r', 't', 'z', 'u', 'i', 'o', 'p', 'ü'], ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', 'ö', 'ä'], ['y', 'x', 'c', 'v', 'b', 'n', 'm', 'ß', '-']];
+    const key = (c) => {
+      const v = shift && c !== 'ß' ? c.toUpperCase() : c;
+      return `<button type="button" data-key="${esc(v)}">${esc(v)}</button>`;
+    };
+    const r3 = this._kbNum ? rows[2].map(key).join('') : `<button type="button" class="w${shift ? ' on' : ''}" data-kc="shift" aria-label="Großbuchstaben">⇧</button>${rows[2].map(key).join('')}`;
+    kbd.innerHTML = `<div class="kr">${rows[0].map(key).join('')}</div><div class="kr">${rows[1].map(key).join('')}</div>
+      <div class="kr">${r3}<button type="button" class="w" data-kc="back" aria-label="Löschen">⌫</button></div>
+      <div class="kr"><button type="button" class="w" data-kc="num">${this._kbNum ? 'ABC' : '123'}</button><button type="button" data-key=",">,</button><button type="button" class="sp2" data-key=" ">Leerzeichen</button><button type="button" data-key=".">.</button><button type="button" class="w" data-kc="hide" aria-label="Tastatur ausblenden">⌄</button><button type="button" class="w ok" data-kc="enter">${this._kbNext() ? 'Weiter' : this._el.ov.querySelector('.btn.pri') ? 'Speichern' : 'Fertig'}</button></div>`;
+    kbd.hidden = false;
+  }
+
+  /** Nächstes Textfeld im Fenster oder null. */
+  _kbNext() {
+    const el = this._kbIn;
+    if (!el || !this._el) return null;
+    const all = [...this._el.ov.querySelectorAll('input.fld')].filter((x) => !['date', 'time'].includes(x.type) && x.offsetParent !== null);
+    return all[all.indexOf(el) + 1] || null;
+  }
+
+  _kbPress(ev) {
+    const b = ev.target.closest('button');
+    ev.preventDefault(); // Fokus bleibt im Textfeld
+    const el = this._kbIn;
+    if (!b || !el) return;
+    const kc = b.dataset.kc;
+    const v = el.value;
+    const a = el.selectionStart == null ? v.length : el.selectionStart;
+    const z = el.selectionEnd == null ? v.length : el.selectionEnd;
+    const put = (nv, pos) => {
+      el.value = nv;
+      try { el.setSelectionRange(pos, pos); } catch (e) { /* Feldtyp ohne Auswahl */ }
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    if (b.dataset.key != null) {
+      let ch = b.dataset.key;
+      const auto = !this._kbShift && !this._kbNum && a === 0 && z === 0 && v === '' && ch.length === 1 && /[a-zäöü]/.test(ch);
+      if (auto) ch = ch.toUpperCase(); // erster Buchstabe groß
+      put(v.slice(0, a) + ch + v.slice(z), a + ch.length);
+      if (this._kbShift) { this._kbShift = false; this._kbDraw(); }
+    } else if (kc === 'back') {
+      if (a !== z) put(v.slice(0, a) + v.slice(z), a);
+      else if (a > 0) put(v.slice(0, a - 1) + v.slice(a), a - 1);
+    } else if (kc === 'shift') { this._kbShift = !this._kbShift; this._kbDraw(); }
+    else if (kc === 'num') { this._kbNum = !this._kbNum; this._kbShift = false; this._kbDraw(); }
+    else if (kc === 'hide') { el.blur(); this._kbHide(); }
+    else if (kc === 'enter') {
+      const next = this._kbNext();
+      const pri = this._el.ov.querySelector('.btn.pri');
+      if (next) next.focus();
+      else {
+        el.blur();
+        this._kbHide();
+        if (pri) pri.click();
+      }
+    }
+  }
+
   _openDlg(state) {
     this._dlg = { err: '', ...state };
     this._renderDlg();
@@ -1892,6 +2052,7 @@ class HaCalCard extends HTMLElement {
       this._el.ov.hidden = true;
       this._el.ov.innerHTML = '';
     }
+    this._kbHide();
   }
 
   _newAt(ev, el) {
@@ -1919,6 +2080,7 @@ class HaCalCard extends HTMLElement {
     else if (s.mode === 'edit') h = this._dlgEdit(s);
     else if (s.mode === 'delete') h = this._dlgDelete(s.ev);
     else if (s.mode === 'task') h = this._dlgTask(s);
+    this._kbHide();
     ov.innerHTML = h;
     const f = ov.querySelector('[autofocus]');
     if (f) setTimeout(() => f.focus(), 30);
