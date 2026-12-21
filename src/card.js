@@ -38,7 +38,7 @@ import {
   monthGrid,
 } from './logic.js';
 
-const VERSION = '0.2.2';
+const VERSION = '0.2.3';
 const DESIGN_W = 1280;
 const DESIGN_H = 1024;
 const MIN = 60000;
@@ -170,13 +170,13 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .av .ic{width:17px;height:17px}
 .cell{border-bottom:1px solid var(--line);border-left:1px solid var(--line);padding:6px;display:flex;flex-direction:column;gap:4px;min-height:0;min-width:0;overflow:hidden}
 .last{border-bottom:0}
-.ev{background:var(--inner);border-radius:7px;padding:4px 7px;font-size:12px;line-height:1.25;display:flex;gap:6px;align-items:baseline;white-space:nowrap;min-width:0;flex:none;width:100%}
-.ev b{font-size:11.5px;font-weight:700;color:var(--muted);flex:none}
-.ev span{font-weight:600;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ev{background:var(--inner);border-radius:7px;padding:4px 7px;font-size:12.5px;line-height:1.25;display:flex;gap:6px;align-items:baseline;white-space:nowrap;min-width:0;flex:none;width:100%}
+.ev b{font-size:11.5px;font-weight:600;color:var(--muted);flex:none;white-space:nowrap}
+.ev span{font-weight:500;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .ev.dim{background:transparent;color:var(--muted);padding:2px 7px}
 .ev.dim .ic{width:12px;height:12px;align-self:center}
 .more{font-size:11.5px;font-weight:700;color:var(--muted);padding:0 7px}
-.bar{height:24px;border-radius:7px;display:flex;align-items:center;padding:0 10px;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2;align-self:start;margin:0 6px;min-width:0;
+.bar{height:24px;border-radius:7px;display:flex;align-items:center;padding:0 10px;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2;align-self:start;margin:0 6px;min-width:0;
   background:color-mix(in srgb,var(--muted) 16%,transparent)}
 .bar span{overflow:hidden;text-overflow:ellipsis}
 .bar small{font-weight:600;opacity:.75;margin-left:6px}
@@ -214,8 +214,9 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .pcard .nm{font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pcard .st{font-size:12.5px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lbl{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-top:9px}
-.big1{font-size:20px;font-weight:800;letter-spacing:-.2px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.big1 small{font-size:13px;color:var(--muted);font-weight:600;margin-left:4px}
+.big1{font-size:18px;font-weight:600;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow-wrap:anywhere;hyphens:auto;margin-top:2px}
+.big1 .tm{display:block;font-size:22px;font-weight:700;letter-spacing:-.2px}
+.big1 small{font-size:13px;color:var(--muted);font-weight:500;margin-left:4px}
 .pg{height:6px;border-radius:3px;background:var(--line);position:relative;overflow:hidden;margin:7px 0 2px}
 .pg i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:3px}
 .go{display:flex;flex-direction:column;gap:1px;background:color-mix(in srgb,var(--accent) 16%,transparent);border-radius:10px;padding:8px 12px;margin-top:4px;color:var(--acc-t)}
@@ -223,16 +224,16 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .go span{font-size:12.5px;font-weight:700}
 .go.late{background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--warn)}
 .mit{display:flex;flex-direction:column;gap:5px;margin-top:4px}
-.mit div{display:flex;gap:9px;align-items:center;font-size:14px;font-weight:700;background:var(--inner);border-radius:9px;padding:7px 10px;line-height:1.2}
+.mit div{display:flex;gap:9px;align-items:center;font-size:14px;font-weight:600;background:var(--inner);border-radius:9px;padding:7px 10px;line-height:1.2}
 .mit div .ic{width:17px;height:17px;color:var(--muted)}
 .mit div.r .ic{color:var(--rain)}
 .mit small{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
 .tl2{margin-top:auto;border-top:1px solid var(--line);padding-top:6px;overflow:hidden}
-.tl2 div{display:flex;gap:8px;font-size:13px;font-weight:600;padding:3px 0;white-space:nowrap}
-.tl2 div span{overflow:hidden;text-overflow:ellipsis}
-.tl2 b{width:44px;flex:none;color:var(--muted);font-weight:700}
+.tl2 div{display:flex;gap:8px;font-size:13.5px;font-weight:500;padding:3px 0;line-height:1.3}
+.tl2 div span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;hyphens:auto}
+.tl2 b{width:44px;flex:none;color:var(--muted);font-weight:600}
 .side{display:flex;flex-direction:column;gap:12px;min-height:0}
-.row2{display:flex;align-items:center;gap:10px;min-height:44px;border-top:1px solid var(--line);font-size:14px;font-weight:600;line-height:1.25;padding:5px 0}
+.row2{display:flex;align-items:center;gap:10px;min-height:44px;border-top:1px solid var(--line);font-size:14px;font-weight:500;line-height:1.25;padding:5px 0}
 .card h2+.row2,.row2.first{border-top:0}
 .row2 small{display:block;font-size:12px;color:var(--muted);font-weight:600}
 .row2>div{min-width:0}
@@ -256,7 +257,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .off.g{background:color-mix(in srgb,var(--good) 14%,transparent);color:var(--good)}
 .off.w{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
 .shop{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.shop button{background:var(--inner);border-radius:8px;padding:6px 10px;font-size:13.5px;font-weight:600}
+.shop button{background:var(--inner);border-radius:8px;padding:6px 10px;font-size:13.5px;font-weight:500}
 .shop button.add{color:var(--muted);border:1.5px dashed var(--border);background:none}
 
 /* Monat */
@@ -275,7 +276,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .dn.out b{color:var(--muted);opacity:.6}
 .dn.hl b{background:var(--accent);color:#16202A;border-radius:8px;padding:1px 7px}
 .dn .wx{margin-left:auto}
-.mb{z-index:2;margin:1px 4px;border-radius:7px;display:flex;align-items:center;padding:0 9px;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;background:color-mix(in srgb,var(--muted) 16%,transparent);min-width:0}
+.mb{z-index:2;margin:1px 4px;border-radius:7px;display:flex;align-items:center;padding:0 9px;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;background:color-mix(in srgb,var(--muted) 16%,transparent);min-width:0}
 .mb span{overflow:hidden;text-overflow:ellipsis}
 .mb small{font-weight:600;opacity:.7;margin-left:6px}
 .mb.good{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}
@@ -296,7 +297,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .tlist{overflow:hidden;min-height:0;flex:1}
 .grp{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:10px 0 0}
 .grp.w{color:var(--warn)}
-.tk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:14px;font-weight:600;line-height:1.25;width:100%}
+.tk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:14px;font-weight:500;line-height:1.25;width:100%}
 .grp+.tk{border-top:0}
 .tk small{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-top:2px}
 .tk.w small{color:var(--warn)}
@@ -453,7 +454,7 @@ class HaCalCard extends HTMLElement {
     const c = this._config;
     if (!this.shadowRoot) this.attachShadow({ mode: 'open' });
     this.style.height = String(c.height || 'calc(100vh - var(--header-height, 56px))');
-    this.shadowRoot.innerHTML = `<style>${STYLE}</style><div class="stage"><div class="card head" id="head"></div><div class="body" id="body"></div><div class="ov" id="ov" hidden></div></div>`;
+    this.shadowRoot.innerHTML = `<style>${STYLE}</style><div class="stage" lang="de"><div class="card head" id="head"></div><div class="body" id="body"></div><div class="ov" id="ov" hidden></div></div>`;
     const root = this.shadowRoot;
     this._el = { stage: root.querySelector('.stage'), head: root.getElementById('head'), body: root.getElementById('body'), ov: root.getElementById('ov') };
     root.addEventListener('click', (ev) => this._onClick(ev));
@@ -863,25 +864,31 @@ class HaCalCard extends HTMLElement {
     return { title: `${WDL[dt.getDay()]} ${dt.getDate()}. ${MON[dt.getMonth()]} · ${hm(now)}`, sub: sub.join(' · ') || 'Alles ruhig', body };
   }
 
+  /** In der eigenen Spalte ist „KiTa: …“ doppelt: Bereichsname vorne weglassen. */
+  _short(e, p) {
+    const g = this._config.groups.find((x) => x.person === p.name && e.title.startsWith(`${x.name}: `));
+    return g ? e.title.slice(g.name.length + 2) : e.title;
+  }
+
   _personCard(col, colT, now, rain, i) {
     const c = this._config;
     const p = col.p;
     const st = p.entity ? personStatus(this._hass.states[p.entity]) : '';
     const cur = col.timed.find((e) => e.start <= now && e.end > now);
     const next = col.timed.find((e) => e.start > now) || colT.timed[0];
-    const allToday = col.all.map((e) => e.title);
+    const allToday = col.all.map((e) => this._short(e, p));
     let h = `<div class="card pcard"><div class="top">${avatar(p.icon, p.name)}<div style="min-width:0"><div class="nm">${esc(p.name)}</div><div class="st">${esc(st || p.sub || '')}</div></div></div>`;
-    if (allToday.length) h += `<div class="st" style="font-weight:700">${esc(allToday.slice(0, 2).join(' · '))}</div>`;
+    if (allToday.length) h += `<div class="st" style="font-weight:600;white-space:normal">${esc(allToday.slice(0, 2).join(' · '))}</div>`;
     if (cur) {
       const pct = Math.max(0, Math.min(100, ((now - cur.start) / Math.max(1, cur.end - cur.start)) * 100));
-      h += `<div class="lbl">Jetzt</div><div class="big1"${this._reg(cur)}>${esc(cur.merged ? cur.group : cur.title)}<small>bis ${hm(cur.end)}</small></div><div class="pg"><i style="width:${pct}%"></i></div>`;
+      h += `<div class="lbl">Jetzt</div><div class="big1"${this._reg(cur)}><span class="tm">bis ${hm(cur.end)}</span>${esc(cur.merged ? cur.group : this._short(cur, p))}</div><div class="pg"><i style="width:${pct}%"></i></div>`;
     }
     if (next) {
       const today = next.start < addDays(dayStart(now), 1);
       const when = today ? hm(next.start) : `${next.start < addDays(dayStart(now), 2) ? 'Morgen' : WD[new Date(next.start).getDay()]} ${hm(next.start)}`;
-      const title = next.merged ? next.group : next.title;
+      const title = next.merged ? next.group : this._short(next, p);
       const tail = next.merged ? `bis ${hm(next.end)}` : next.location ? next.location.split(',')[0] : '';
-      h += `<div class="lbl">Als Nächstes</div><div class="big1"${this._reg(next)}>${esc(when)} ${esc(title)}${tail ? `<small>${esc(tail)}</small>` : ''}</div>`;
+      h += `<div class="lbl">Als Nächstes</div><div class="big1"${this._reg(next)}><span class="tm">${esc(when)}</span>${esc(title)}${tail ? `<small>${esc(tail)}</small>` : ''}</div>`;
       const dep = today ? departure(next, this._rules.travel, (id) => this._minutesOf(id), c.travel_buffer) : null;
       if (dep && next.start > now) {
         const late = dep.leave <= now;
@@ -900,11 +907,11 @@ class HaCalCard extends HTMLElement {
         .join('')}</div>`;
     }
     const rest = col.timed.filter((e) => e.end > now && e !== cur && e !== next);
-    if (rest.length) h += `<div class="tl2"><div class="lbl" style="margin:0 0 2px">Später</div>${rest.map((e) => `<div${this._reg(e)}><b>${hm(e.start)}</b><span>${esc(e.merged ? e.group : e.title)}</span></div>`).join('')}</div>`;
+    if (rest.length) h += `<div class="tl2"><div class="lbl" style="margin:0 0 2px">Später</div>${rest.map((e) => `<div${this._reg(e)}><b>${hm(e.start)}</b><span>${esc(e.merged ? e.group : this._short(e, p))}</span></div>`).join('')}</div>`;
     else if (!cur && colT) {
       // Heute steht nichts mehr an: Ausblick auf morgen
       const tm = [...colT.all.map((e) => ({ e, t: 'ganzt.' })), ...colT.timed.filter((e) => e !== next).map((e) => ({ e, t: hm(e.start) }))];
-      if (tm.length) h += `<div class="tl2"><div class="lbl" style="margin:0 0 2px">Morgen</div>${tm.slice(0, 6).map(({ e, t }) => `<div${this._reg(e)}><b>${t}</b><span>${esc(e.merged ? e.group : e.title)}</span></div>`).join('')}</div>`;
+      if (tm.length) h += `<div class="tl2"><div class="lbl" style="margin:0 0 2px">Morgen</div>${tm.slice(0, 6).map(({ e, t }) => `<div${this._reg(e)}><b>${t}</b><span>${esc(e.merged ? e.group : this._short(e, p))}</span></div>`).join('')}</div>`;
     }
     void i;
     return h + '</div>';
