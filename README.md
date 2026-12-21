@@ -53,7 +53,7 @@ Die Karte hat dasselbe Aussehen wie die anderen Wall-Panel-Karten (`ha-cam-card`
 - **Aufgaben und Einkaufsliste:** jede `todo.*`-Liste (lokal, Google Tasks, Bring! …). Neue Aufgaben mit „Heute“ oder „Morgen“ als Fälligkeit.
 - **Zurück zum Start:** nach `reset_after` Sekunden ohne Berührung springt die Karte zurück zur Startansicht und zu heute.
 
-Farben: keine eigenen Personenfarben. Grün, Gelb und Grau stehen wie bei den anderen Karten für gut/frei, Hinweis und neutral; Blau nur beim Regensymbol.
+Farben: jede Zeile (Familie, Schule, KiTa, jede Person) hat einen eigenen, zarten Farbton für ihre Termine; mit `color` an Person oder Bereich änderbar, mit `colors: false` abschaltbar. Personenbilder kommen aus der person-Entität (`picture` überschreibt, `picture: false` zeigt den Buchstaben). Grün, Gelb und Grau stehen wie bei den anderen Karten für gut/frei, Hinweis und neutral; Blau nur beim Regensymbol.
 
 ## Was in Home Assistant eingerichtet sein sollte
 
@@ -92,6 +92,8 @@ Die Karte braucht eine Ansicht vom Typ **Panel (eine Karte)**. Ein vollständige
 | `days` | Anzahl Tage in der Woche (3–10, Standard 7) |
 | `day_start`, `day_end` | Zeitraster der Tag-Ansicht (Standard 7–21 Uhr) |
 | `reset_after` | Sekunden bis zur Rückkehr zur Startansicht (Standard 120, 0 = nie) |
+| `keyboard` | Bildschirmtastatur in den Fenstern (Termin, Aufgabe, Artikel): `auto` (Standard, erscheint bei Bedienung per Touch), `true` immer, `false` nie |
+| `colors` | `false` schaltet die Kalenderfarben ab; einzelne Farben über `color` an `family`, `groups[]` und `people[]` |
 | `theme` | `light`, `dark` oder `auto` |
 
 Bearbeiten und Anlegen gehen nur in Kalendern, die das in Home Assistant können (z. B. lokale Kalender, CalDAV, Google). Hat eine Person keinen eigenen beschreibbaren Kalender, landet ihr neuer Termin mit ihrem Kürzel im Familienkalender.
