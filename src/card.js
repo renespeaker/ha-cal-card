@@ -38,7 +38,7 @@ import {
   monthGrid,
 } from './logic.js';
 
-const VERSION = '0.2.4';
+const VERSION = '0.2.5';
 const DESIGN_W = 1280;
 const DESIGN_H = 1024;
 const MIN = 60000;
@@ -515,7 +515,30 @@ class HaCalCard extends HTMLElement {
     this._fetch(true);
     this._fetchTodos();
     this._subscribeWeather();
+    this._onLoc = () => this._fromUrl();
+    window.addEventListener('location-changed', this._onLoc);
+    this._fromUrl();
     this._queue();
+  }
+
+  /**
+   * Ansicht aus der Adresse übernehmen, z. B. /dashboard-x/kalender?view=week
+   * (so springt eine andere Karte direkt in die Wochenansicht). Danach verschwindet
+   * ?view wieder aus der Adresse; nach reset_after geht es wie gewohnt zur Startansicht.
+   */
+  _fromUrl() {
+    let url;
+    try { url = new URL(window.location.href); } catch (err) { return; }
+    const v = url.searchParams.get('view');
+    if (!v || !this._views().includes(v)) return;
+    this._view = v;
+    this._date = dayStart(Date.now());
+    this._weekOff = 0;
+    this._monthOff = 0;
+    url.searchParams.delete('view');
+    try { window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash); } catch (err) { /* Adresse bleibt */ }
+    this._touched();
+    if (this._el) { this._fetch(); this._render(); }
   }
 
   /** Die Entwurfsfläche 1280 × 1024 als Ganzes auf die verfügbare Größe skalieren und mittig setzen. */
@@ -531,6 +554,8 @@ class HaCalCard extends HTMLElement {
   }
 
   _teardown() {
+    if (this._onLoc) window.removeEventListener('location-changed', this._onLoc);
+    this._onLoc = null;
     (this._timers || []).forEach((t) => clearInterval(t));
     this._timers = [];
     if (this._ro) this._ro.disconnect();

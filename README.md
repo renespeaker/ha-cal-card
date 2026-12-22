@@ -87,7 +87,7 @@ Die Karte braucht eine Ansicht vom Typ **Panel (eine Karte)**. Ein vollständige
 | `countdowns` | weitere Wörter für „Bald“ |
 | `overdue_collapse` | Aufgaben, die länger als so viele Tage überfällig sind, als eine Zeile „+N ältere“ (Standard 30, 0 = alle zeigen) |
 | `evening_from` | ab wann die Hinweise für heute Abend kommen (Standard 16:00) |
-| `view` | Startansicht `now`, `day`, `week`, `month` oder `tasks` (Standard `now`) |
+| `view` | Startansicht `now`, `day`, `week`, `month` oder `tasks` (Standard `now`). Ein Link mit `?view=week` (z. B. `/dashboard-x/kalender?view=week`) öffnet die Karte direkt in dieser Ansicht |
 | `views` | welche Ansichten oben stehen (Standard alle passenden) |
 | `days` | Anzahl Tage in der Woche (3–10, Standard 7) |
 | `day_start`, `day_end` | Zeitraster der Tag-Ansicht (Standard 7–21 Uhr) |
