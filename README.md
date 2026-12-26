@@ -40,7 +40,7 @@ Die Karte hat dasselbe Aussehen wie die anderen Wall-Panel-Karten (`ha-cam-card`
 
 - **Kopfzeile:** Datum oder Zeitraum, was bald beginnt (z. B. „Weihnachtsferien ab Mi“, „Kita geschlossen ab Do“) und die nächste Tonne. Pfeile blättern, „Heute“ springt zurück.
 - **Tageskopf:** Wochentag, Datum, Wetter (Symbol und Höchstwert), Feiertag oder Tonne, Kalenderwoche. Antippen öffnet den Tag in der Tag-Ansicht.
-- **Kürzel im Familienkalender:** „C: Englisch“ oder „A, B: Hausputz“ landet bei den Personen mit diesem Kürzel, ohne Kürzel bei der Familie. Steht derselbe Termin auch im eigenen Kalender der Person, erscheint er nur einmal.
+- **Kürzel im Familienkalender:** „C: Englisch“ oder „A, B: Hausputz“ landet bei den Personen mit diesem Kürzel (in der Tagesansicht in jeder ihrer Spalten), ohne Kürzel bei der Familie. Erkannt werden auch „AB:“, „a:“, „A und B:“, „A B:“, „A+B:“, „A/B:“ und ganze Vornamen wie „Anna & Ben:“ (weitere Namen mit `aliases`). Steht derselbe Termin auch im eigenen Kalender der Person, erscheint er nur einmal.
 - **Mehrtägiges als Band:** ganztägige Termine über mehrere Tage und zeitliche Termine ab 24 Stunden laufen als Balken über die Tage. Ferien, Feiertage und Urlaub sind grün, „geschlossen“ / „fällt aus“ gelb als Hinweis, alles andere grau.
 - **Tagesablauf ausblenden:** mit `hide` fallen wiederkehrende Einträge wie Freispiel oder Mittagessen weg.
 - **Schulstunden zusammenfassen:** mit `merge: true` werden die Stunden eines Tages zu einem Block „8:00–14:00“, in der Personen-Ansicht mit den Fächern darunter.
@@ -76,7 +76,7 @@ Die Karte braucht eine Ansicht vom Typ **Panel (eine Karte)**. Ein vollständige
 | `family.calendars` | gemeinsame Kalender; Termine mit Kürzel gehen an die Personen |
 | `family.tasks` | `todo.*`-Liste der Familie |
 | `groups[]` | Bereiche als eigene Zeile: `name`, `icon`, `calendars`, `person` (Spalte in der Tag-Ansicht, Zeile bei Bringen & Abholen), `hide`, `merge` (`true` oder Liste von Kalendern, deren Termine zu einem Block werden), `runs` (`false` oder Liste der Kalender für Bringen & Abholen) |
-| `people[]` | Personen: `name`, `code` (Kürzel), `calendars`, `entity` (person.*), `tasks` (todo.*), `driver` (fährt Kinder), `hide` |
+| `people[]` | Personen: `name`, `code` (Kürzel), `calendars`, `entity` (person.*), `tasks` (todo.*), `driver` (fährt Kinder), `hide`, `aliases` (weitere Namen vor dem Doppelpunkt) |
 | `weather` | Wetter-Entität für Tageskopf und Regenhinweis |
 | `waste_calendars`, `holiday_calendars` | Tonne bzw. Feiertag im Tageskopf |
 | `shopping_list` | `todo.*`-Liste für die Einkaufsliste (z. B. Bring!) |

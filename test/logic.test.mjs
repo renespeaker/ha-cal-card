@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parsePrefix, normEvent, assign, bars, barKind, mergeDay, days, hider, pack, timeLabel, todayList, weekSummary, isoWeek, rangeLabel } from '../src/logic.js';
+import { parsePrefix, knownCodes, normEvent, assign, bars, barKind, mergeDay, days, hider, pack, timeLabel, todayList, weekSummary, isoWeek, rangeLabel } from '../src/logic.js';
 
 const ev = (summary, s, e) => normEvent({ summary, start: s.length === 10 ? { date: s } : { dateTime: s }, end: e.length === 10 ? { date: e } : { dateTime: e } }, 'x');
 
@@ -219,4 +219,19 @@ test('normEvent: zeitliche Termine ab 24 Stunden laufen als Band', async () => {
   assert.equal(new Date(r[0].bring.time).getHours(), 9);
   const only = runDays('Leo', [kita[0]], [], schoolDays(mo, 1), []);
   assert.equal(new Date(only[0].bring.time).getHours(), 6);
+});
+
+test('Kürzel und Namen der Personen in allen Schreibweisen', () => {
+  const k = knownCodes([{ name: 'Anna', code: 'A' }, { name: 'Ben', code: 'B' }, { name: 'Mia', code: 'M' }, { name: 'Leo', code: 'L' }]);
+  const c = (t) => parsePrefix(t, k);
+  assert.deepEqual(c('M: Zahnarzt'), { codes: ['M'], title: 'Zahnarzt' });
+  assert.deepEqual(c('B, A: Essen'), { codes: ['B', 'A'], title: 'Essen' });
+  assert.deepEqual(c('BA: Kino'), { codes: ['B', 'A'], title: 'Kino' });
+  assert.deepEqual(c('m: klein'), { codes: ['M'], title: 'klein' });
+  assert.deepEqual(c('B und A:Party'), { codes: ['B', 'A'], title: 'Party' });
+  assert.deepEqual(c('M L: Turnen'), { codes: ['M', 'L'], title: 'Turnen' });
+  assert.deepEqual(c('Mia & Leo: Schwimmen'), { codes: ['M', 'L'], title: 'Schwimmen' });
+  assert.deepEqual(c('KiTa: Fest'), { codes: [], title: 'KiTa: Fest' });
+  assert.deepEqual(c('Arzt: Dr. X'), { codes: [], title: 'Arzt: Dr. X' });
+  assert.deepEqual(c('Treffen um 10:30'), { codes: [], title: 'Treffen um 10:30' });
 });
