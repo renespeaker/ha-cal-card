@@ -22,6 +22,8 @@ const cals = {
     ev('Oma und Opa zu Besuch', -1, '14:00', '18:00', 6),
     { ...ev('Zahnarzt', 0, '16:30', '17:00'), location: 'Praxis am Markt', description: 'Mitnehmen: Versichertenkarte' },
     ev('A: Paket abholen', 0, '9:00', '10:00'),
+    ev('BA: Elternabend', 0, '19:30', '20:30'),
+    ev('m, l: Kinderturnen', 0, '15:30', '16:15'),
     ev('M: Hausaufgaben-Check mit Lernplan', 0, '18:45', '19:00'),
     ev('M: Hausaufgaben-Check', 1, '17:15', '17:30'),
     ev('Einkaufen online', 1, '20:30', '20:45'),

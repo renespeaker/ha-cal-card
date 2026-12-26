@@ -22,6 +22,7 @@ import {
   weekSummary,
   personStatus,
   parsePrefix,
+  knownCodes,
   shortTitle,
   parseRules,
   departure,
@@ -1449,7 +1450,7 @@ class HaCalCard extends HTMLElement {
   _targetOf(e) {
     const c = this._config;
     const t = this._targets();
-    const { codes } = parsePrefix(e.raw || e.title);
+    const { codes } = parsePrefix(e.raw || e.title, knownCodes(this._config.people));
     if (codes.length === 1) {
       const p = c.people.find((x) => String(x.code || x.name || '?').charAt(0).toUpperCase() === codes[0]);
       const hit = p && t.find((x) => x.key === `p:${p.name}` && x.cal === e.source);
@@ -1687,7 +1688,7 @@ class HaCalCard extends HTMLElement {
     if (act === 'edit' && s.ev) {
       const e = s.ev;
       const cur = this._targetOf(e);
-      const { title } = parsePrefix(e.raw || e.title);
+      const { title } = parsePrefix(e.raw || e.title, knownCodes(this._config.people));
       return this._openDlg({ mode: 'edit', ev: e, cur, form: { title: cur.prefix ? title : e.raw || e.title, target: cur.key, day: dayStart(e.start), from: e.start, to: e.allDay ? e.start + 60 * MIN : e.end, allDay: e.allDay, rrule: '', location: e.location || '', description: e.description || '' } });
     }
     if (act === 'back') return this._openDlg({ mode: 'view', ev: s.ev });

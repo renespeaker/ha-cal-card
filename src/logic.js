@@ -65,10 +65,39 @@ export function normEvent(raw, source) {
 const PREFIX = /^\s*([A-ZÄÖÜ](?:\s*[,&+/]\s*[A-ZÄÖÜ])*)\s*:\s*(.+)$/;
 
 /** „B, R: House Keeping“ → Kürzel [B, R] und Titel „House Keeping“. Nur einzelne Großbuchstaben zählen als Kürzel. */
-export function parsePrefix(title) {
-  const m = PREFIX.exec(title || '');
-  if (!m) return { codes: [], title: title || '' };
+export function parsePrefix(title, known) {
+  const t = title || '';
+  if (known) {
+    // Mit bekannten Personen: „C:“, „B, R:“, „BR:“, „c:“, „B und R:“, „Clara:“, „Clara & Becci:“
+    const m = /^\s*([^:]{1,40}?)\s*:\s*(.+)$/.exec(t);
+    if (m) {
+      const parts = m[1].split(/\s*(?:[,&+/;]|\bund\b)\s*|\s+/i).filter(Boolean);
+      const codes = [];
+      const ok = parts.length > 0 && parts.every((x) => {
+        const u = x.toUpperCase();
+        if (known.has(u)) return codes.push(known.get(u)), true;
+        if (u.length <= 4 && [...u].every((ch) => known.has(ch) && known.get(ch) === ch)) return codes.push(...u), true;
+        return false;
+      });
+      if (ok) return { codes: [...new Set(codes)], title: m[2].trim() };
+    }
+    return { codes: [], title: t };
+  }
+  const m = PREFIX.exec(t);
+  if (!m) return { codes: [], title: t };
   return { codes: m[1].split(/[,&+/]/).map((x) => x.trim()).filter(Boolean), title: m[2].trim() };
+}
+
+/** Bekannte Kürzel und Namen der Personen: GROSS geschrieben → Kürzel. */
+export function knownCodes(people) {
+  const k = new Map();
+  for (const p of people || []) {
+    const code = String(p.code || p.name || '?').charAt(0).toUpperCase();
+    k.set(code, code);
+    if (p.name) k.set(String(p.name).toUpperCase(), code);
+    for (const a of p.aliases || []) k.set(String(a).toUpperCase(), code);
+  }
+  return k;
 }
 
 /** Filter aus der Konfiguration: Textteil (ohne Groß/klein) oder /regulärer Ausdruck/. */
@@ -115,9 +144,10 @@ export function assign(cfg, byCal) {
   const byCode = {};
   for (const p of people) (byCode[p.code] = byCode[p.code] || []).push(p);
   const famHide = hider(cfg.family && cfg.family.hide);
+  const known = knownCodes(cfg.people);
   const family = [];
   for (const e of get(cfg.family && cfg.family.calendars)) {
-    const { codes, title } = parsePrefix(e.title);
+    const { codes, title } = parsePrefix(e.title, known);
     const who = codes.flatMap((c) => byCode[c] || []);
     if (famHide(title)) continue;
     if (who.length) for (const p of who) p.events.push({ ...e, title, shared: who.length > 1 ? who.map((x) => x.name) : null });
@@ -126,7 +156,7 @@ export function assign(cfg, byCal) {
   for (const p of people) {
     const hide = hider(p.hide);
     for (const e of get(p.calendars)) {
-      const { title } = parsePrefix(e.title);
+      const { title } = parsePrefix(e.title, known);
       if (!hide(title)) p.events.push({ ...e, title });
     }
     p.events = dedupe(p.events).sort(byStart);
